@@ -1,0 +1,128 @@
+宠物代喂人员管理接口文档
+
+1. 分页查询代喂人员
+请求路径: GET /pet-sitter/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - phone: 手机号 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "name": "王五",
+                "phone": "13800138000",
+                "idCard": "110101199001011234",
+                "experience": "从事宠物护理5年",
+                "status": "AVAILABLE",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取代喂人员
+请求路径: GET /pet-sitter/{id}
+参数:
+  - id: 代喂人员ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 代喂人员信息，格式同上
+    }
+}
+
+3. 添加代喂人员
+请求路径: POST /pet-sitter
+请求体:
+{
+    "name": "王五",
+    "phone": "13800138000",
+    "idCard": "110101199001011234",
+    "experience": "从事宠物护理5年"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新代喂人员信息
+请求路径: PUT /pet-sitter/{id}
+参数:
+  - id: 代喂人员ID (路径参数)
+请求体: 同添加代喂人员
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除代喂人员
+请求路径: DELETE /pet-sitter/{id}
+参数:
+  - id: 代喂人员ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除代喂人员
+请求路径: DELETE /pet-sitter/batch
+参数:
+  - ids: 代喂人员ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 更新状态
+请求路径: PUT /pet-sitter/status/{id}
+参数:
+  - id: 代喂人员ID (路径参数)
+  - status: 新状态 (AVAILABLE/UNAVAILABLE)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "代喂人员不存在"
+- "手机号已存在"
+- "身份证号已存在"
+- "该代喂人员存在未完成的服务请求，无法删除"
+- "选中的代喂人员中存在未完成服务请求的人员，无法删除"
+
+字段说明:
+- name: 姓名
+- phone: 手机号
+- idCard: 身份证号
+- experience: 工作经验
+- status: 状态
+  - AVAILABLE: 可接单
+  - UNAVAILABLE: 不可接单
+- createdAt: 创建时间
+
+注意事项：
+1. 手机号和身份证号不能重复
+2. 有未完成的服务请求时不能删除
+3. 状态变更会影响是否能接新的服务请求 

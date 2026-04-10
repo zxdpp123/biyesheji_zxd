@@ -1,0 +1,155 @@
+停车费管理接口文档
+
+1. 分页查询停车费记录
+请求路径: GET /parking-fee/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "parkingSpaceId": 1,
+                "parkingSpace": {
+                    "location": "A区101",
+                    "type": "PUBLIC"
+                },
+                "plateNumber": "京A12345",
+                "vehicleTypeId": 1,
+                "vehicleType": {
+                    "name": "小型车",
+                    "hourlyRate": 5.0
+                },
+                "entryTime": "2024-01-01 10:00:00",
+                "exitTime": "2024-01-01 12:00:00",
+                "feeAmount": 10.0,
+                "status": "UNPAID",
+                "createdAt": "2024-01-01 10:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取停车费记录
+请求路径: GET /parking-fee/{id}
+参数:
+  - id: 停车费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 停车费记录信息，格式同上
+    }
+}
+
+3. 添加停车费记录
+请求路径: POST /parking-fee
+请求体:
+{
+    "parkingSpaceId": 1,
+    "plateNumber": "京A12345",
+    "vehicleTypeId": 1,
+    "entryTime": "2024-01-01 10:00:00"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新停车费记录
+请求路径: PUT /parking-fee/{id}
+参数:
+  - id: 停车费记录ID (路径参数)
+请求体: 同添加停车费记录
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除停车费记录
+请求路径: DELETE /parking-fee/{id}
+参数:
+  - id: 停车费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除停车费记录
+请求路径: DELETE /parking-fee/batch
+参数:
+  - ids: 停车费记录ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 缴费
+请求路径: PUT /parking-fee/pay/{id}
+参数:
+  - id: 停车费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+8. 车辆出场
+请求路径: PUT /parking-fee/checkout/{id}
+参数:
+  - id: 停车费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": 10.0  // 应付金额
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "停车费记录不存在"
+- "车位不存在"
+- "车辆类型不存在"
+- "该停车费已缴纳"
+- "该车辆已出场"
+- "只能删除未缴费且未出场的停车费记录"
+
+字段说明:
+- parkingSpaceId: 车位ID
+- parkingSpace: 车位信息
+- plateNumber: 车牌号
+- vehicleTypeId: 车辆类型ID
+- vehicleType: 车辆类型信息
+- entryTime: 入场时间
+- exitTime: 出场时间
+- feeAmount: 费用金额
+- status: 缴费状态
+  - UNPAID: 未缴费
+  - PAID: 已缴费
+- createdAt: 创建时间
+
+注意事项：
+1. 停车费计算规则：
+   - 按小时计费，不足一小时按一小时计算
+   - 费用 = 车型单价 × 停车小时数
+2. 只能删除未缴费且未出场的记录
+3. 出场时会自动计算费用
+4. 缴费后不能修改记录 

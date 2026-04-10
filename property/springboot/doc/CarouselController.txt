@@ -1,0 +1,126 @@
+轮播图管理接口文档
+
+1. 分页查询轮播图
+请求路径: GET /carousel/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "title": "小区环境展示",
+                "imageUrl": "http://example.com/images/carousel1.jpg",
+                "linkUrl": "http://example.com/news/1",
+                "sort": 1,
+                "enabled": true,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取轮播图
+请求路径: GET /carousel/{id}
+参数:
+  - id: 轮播图ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 轮播图信息，格式同上
+    }
+}
+
+3. 添加轮播图
+请求路径: POST /carousel
+请求体:
+{
+    "title": "小区环境展示",
+    "imageUrl": "http://example.com/images/carousel1.jpg",
+    "linkUrl": "http://example.com/news/1",
+    "sort": 1,
+    "enabled": true
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新轮播图
+请求路径: PUT /carousel/{id}
+参数:
+  - id: 轮播图ID (路径参数)
+请求体: 同添加轮播图
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除轮播图
+请求路径: DELETE /carousel/{id}
+参数:
+  - id: 轮播图ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除轮播图
+请求路径: DELETE /carousel/batch
+参数:
+  - ids: 轮播图ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 启用/禁用轮播图
+请求路径: PUT /carousel/status/{id}
+参数:
+  - id: 轮播图ID (路径参数)
+  - enabled: 是否启用
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "轮播图不存在"
+- "标题不能为空"
+- "图片URL不能为空"
+- "排序值必须大于0"
+
+字段说明:
+- title: 轮播图标题
+- imageUrl: 图片URL
+- linkUrl: 点击跳转链接
+- sort: 排序值（越小越靠前）
+- enabled: 是否启用
+- createdAt: 创建时间
+
+注意事项：
+1. 图片需要先上传到文件服务器获取URL
+2. 排序值不能重复，越小越靠前
+3. 只有启用的轮播图才会显示
+4. 链接URL可以为空，为空则点击无跳转 

@@ -1,0 +1,88 @@
+一、用户与房产管理模块数据库设计
+
+1. 核心表设计
+- user表: 存储所有用户基本信息，包括用户名、密码、手机号、角色等
+- owner表: 存储业主详细信息，关联用户表和房屋表，包含身份证、家庭成员、工作单位等
+- house表: 存储房屋基本信息，包括地址、面积、状态等
+- house_type表: 存储房屋类型信息，包括类型名称、物业费单价等
+- maintenance_staff表: 存储后勤人员信息，关联用户表
+- parking_space表: 存储车位信息，包括车位类型、位置等
+- private_parking表: 存储私人车位使用记录，关联车位表和业主表
+
+2. 关系设计
+- user与owner/maintenance_staff为一对一关系
+- house_type与house为一对多关系
+- house与owner为一对多关系
+- owner与private_parking为一对多关系
+- parking_space与private_parking为一对一关系
+
+3. 字段设计特点
+- 使用枚举类型限制字段值范围，如user表的role字段(OWNER,ADMIN,MAINTENANCE)
+- 使用JSON类型存储复杂数据，如owner表的family_members字段
+- 设置唯一索引确保数据唯一性，如user表的username和phone字段
+
+4. 索引设计
+- 主键索引：所有表都设置了自增主键id
+- 外键索引：如owner表的user_id和house_id字段
+- 唯一索引：如user表的username和phone字段
+
+二、服务与活动管理模块数据库设计
+
+1. 核心表设计
+- repair_type表: 存储维修项目类型信息，包括名称、描述、价格等
+- repair_record表: 存储维修记录信息，关联申请人、维修类型、房屋和维修人员
+- complaint表: 存储投诉记录信息，关联投诉人和处理人
+- volunteer_activity表: 存储志愿活动信息，包括活动名称、时间、地点等
+- volunteer_registration表: 存储志愿活动报名记录，关联活动和志愿者
+- pet_sitter表: 存储宠物代喂人员信息，包括姓名、联系方式、服务价格等
+- pet_sitting_request表: 存储宠物代喂服务请求，关联业主和代喂人员
+
+2. 关系设计
+- repair_type与repair_record为一对多关系
+- user/owner与repair_record为一对多关系
+- maintenance_staff与repair_record为一对多关系
+- user/owner与complaint为一对多关系
+- volunteer_activity与volunteer_registration为一对多关系
+- pet_sitter与pet_sitting_request为一对多关系
+- owner与pet_sitting_request为一对多关系
+
+3. 字段设计特点
+- 使用枚举类型表示状态，如repair_record表的status字段(PENDING,IN_PROGRESS,COMPLETED,CANCELLED)
+- 使用datetime类型记录时间信息，如expected_time、actual_time等
+- 使用text类型存储长文本内容，如description、evaluation等
+
+4. 索引设计
+- 主键索引：所有表都设置了自增主键id
+- 外键索引：如repair_record表的applicant_id和maintainer_id字段
+- 唯一索引：如volunteer_registration表的activity_id和volunteer_id组合索引
+
+三、费用与内容管理模块数据库设计
+
+1. 核心表设计
+- property_fee表: 存储物业费记录，关联房屋和业主
+- parking_fee表: 存储停车费记录，关联车位
+- announcement表: 存储公告信息，包括标题、内容、类型等
+- news表: 存储新闻信息，包括标题、内容、图片等
+- carousel表: 存储轮播图信息，包括图片URL、标题、排序等
+- notification表: 存储通知信息，关联接收人
+- system_config表: 存储系统配置参数，如物业费自动计算设置
+- sys_dict表: 存储系统字典类型
+- dict_item表: 存储系统字典项，关联字典类型
+
+2. 关系设计
+- property_fee与house/owner为多对一关系
+- parking_fee与parking_space为多对一关系
+- notification与user为多对一关系
+- sys_dict与dict_item为一对多关系
+
+3. 字段设计特点
+- 使用枚举类型表示状态，如property_fee表的status字段(PAID,UNPAID)
+- 使用decimal类型存储金额，如amount、fee_amount等
+- 使用longtext类型存储富文本内容，如announcement和news表的content字段
+- 使用CHECK约束确保system_config表只有一行记录
+
+4. 索引设计
+- 主键索引：所有表都设置了自增主键id
+- 外键索引：如property_fee表的house_id和owner_id字段
+- 普通索引：如property_fee表的fee_date字段，parking_fee表的entry_time字段
+- 唯一索引：如sys_dict表的dict_type_code字段 

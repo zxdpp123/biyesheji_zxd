@@ -1,0 +1,44 @@
+1. 用户认证模块
+- user - 用户基本信息表
+- maintenance_staff - 后勤人员表
+- sys_menu - 系统菜单表（用于权限控制）
+
+2. 房产管理模块
+- house - 房屋信息表
+- house_type - 房屋类型表
+- owner - 业主信息表
+- parking_space - 车位表
+- private_parking - 私人车位使用记录表
+
+3. 费用管理模块
+- property_fee - 物业费记录表
+- parking_fee - 停车费记录表
+- system_config - 系统参数表（用于物业费自动计算配置）
+
+4. 维修服务模块
+- repair_type - 维修项目类型表
+- repair_record - 维修记录表
+
+5. 投诉建议模块
+- complaint - 投诉记录表
+
+6. 志愿服务模块
+- volunteer_activity - 志愿活动表
+- volunteer_registration - 志愿活动报名表
+
+7. 宠物代喂模块
+- pet_sitter - 宠物代喂人员表
+- pet_sitting_request - 宠物代喂服务请求表
+
+8. 内容管理模块
+- announcement - 公告表
+- news - 新闻表
+- carousel - 轮播图表
+
+9. 通知模块
+- notification - 通知表
+
+10. 系统参数模块
+- system_config - 系统参数表
+- sys_dict - 系统字典表
+- dict_item - 系统字典项表 

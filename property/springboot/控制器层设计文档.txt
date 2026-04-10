@@ -1,0 +1,141 @@
+控制器层设计文档
+
+1. 概述
+
+控制器层负责接收和处理HTTP请求,实现前后端数据交互。主要功能包括:
+- 基础的CRUD接口
+- 分页查询接口
+- 批量操作接口
+- 条件查询接口
+- 关联查询接口
+
+2. 核心控制器接口
+
+2.1 房产管理控制器
+
+    HouseTypeController
+    @RequestMapping("/house-type")
+    - list: GET /page - 分页查询房屋类型
+    - getById: GET /{id} - 根据ID查询房屋类型
+    - add: POST / - 新增房屋类型
+    - update: PUT /{id} - 更新房屋类型
+    - delete: DELETE /{id} - 删除房屋类型
+    - batchDelete: DELETE /batch - 批量删除房屋类型
+    
+    HouseController 
+    @RequestMapping("/house")
+    - list: GET /page - 分页查询房屋
+    - getById: GET /{id} - 根据ID查询房屋
+    - add: POST / - 新增房屋
+    - update: PUT /{id} - 更新房屋
+    - delete: DELETE /{id} - 删除房屋
+    - batchDelete: DELETE /batch - 批量删除房屋
+    - getByType: GET /type/{typeId} - 根据类型查询房屋
+    
+    OwnerController
+    @RequestMapping("/owner")
+    - list: GET /page - 分页查询业主
+    - getById: GET /{id} - 根据ID查询业主
+    - add: POST / - 新增业主
+    - update: PUT /{id} - 更新业主
+    - delete: DELETE /{id} - 删除业主
+    - batchDelete: DELETE /batch - 批量删除业主
+    - getByUserId: GET /user/{userId} - 根据用户ID查询业主
+    
+    ParkingSpaceController
+    @RequestMapping("/parking-space")
+    - list: GET /page - 分页查询车位
+    - getById: GET /{id} - 根据ID查询车位
+    - add: POST / - 新增车位
+    - update: PUT /{id} - 更新车位
+    - delete: DELETE /{id} - 删除车位
+    - batchDelete: DELETE /batch - 批量删除车位
+    - getByType: GET /type/{type} - 根据类型查询车位
+
+3. 接口规范
+
+3.1 请求方法
+    - GET: 查询操作
+    - POST: 新增操作
+    - PUT: 更新操作
+    - DELETE: 删除操作
+
+3.2 响应格式
+    统一使用Result封装返回结果:
+    {
+        "code": "0",  // 状态码,0表示成功
+        "msg": "success", // 提示信息
+        "data": {} // 返回数据
+    }
+
+3.3 分页参数
+    - pageNum: 页码,默认1
+    - pageSize: 每页大小,默认10
+    返回格式:
+    {
+        "records": [], // 当前页数据
+        "total": 0,    // 总记录数
+        "size": 10,    // 每页大小
+        "current": 1   // 当前页码
+    }
+
+4. 参数校验
+
+4.1 基础校验
+    - 必填参数校验
+    - 数值范围校验
+    - 字符串长度校验
+    - 日期格式校验
+
+4.2 业务校验
+    - ID存在性校验
+    - 唯一性校验
+    - 关联关系校验
+    - 状态有效性校验
+
+5. 异常处理
+
+5.1 系统异常
+    - 参数校验异常
+    - 业务逻辑异常
+    - 数据库操作异常
+    - 系统运行异常
+
+5.2 自定义异常
+    - 数据不存在异常
+    - 数据重复异常
+    - 操作权限异常
+    - 状态处理异常
+
+6. 接口文档
+
+6.1 Swagger注解
+    - @Tag: 控制器分类
+    - @Operation: 接口说明
+    - @Parameter: 参数说明
+    - @Schema: 实体说明
+
+6.2 接口说明
+    - 接口用途
+    - 请求参数
+    - 响应结果
+    - 错误码说明
+
+7. 日志记录
+
+7.1 操作日志
+    - 请求参数记录
+    - 响应结果记录
+    - 异常信息记录
+    - 执行时间记录
+
+7.2 安全日志
+    - 用户认证日志
+    - 操作授权日志
+    - 敏感操作日志
+
+8. 总结
+
+控制器层通过统一的接口规范和异常处理机制,实现了前后端的规范化交互。通过合理的参数校验和日志记录,保证了接口调用的安全性和可追溯性。 
+
+基于此写一个springboot+vue的万达物业管理系统论文详细设计的控制器层设计部分，注意是本科论文，不能写太多高级词汇，一段一段写，不要分点

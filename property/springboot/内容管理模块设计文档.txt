@@ -1,0 +1,332 @@
+内容管理模块设计文档
+
+1. 模块概述
+   
+   内容管理模块是物业管理系统的信息发布组件，负责管理系统中的公告、新闻和轮播图等内容。该模块为物业公司提供了便捷的信息发布渠道，确保业主能够及时了解小区动态、重要通知和相关新闻，提高信息透明度和沟通效率。
+
+2. 系统架构
+
+   2.1 技术栈
+       - 后端框架: Spring Boot
+       - 数据持久层: MyBatis-Plus
+       - 日志框架: SLF4J + Logback
+       - 事务管理: Spring Transaction
+       - 数据校验: Jakarta Validation
+       - 接口文档: Swagger 3 (OpenAPI)
+       - 富文本编辑: 前端集成富文本编辑器
+
+   2.2 核心组件
+       - Announcement实体: 公告信息模型
+       - News实体: 新闻信息模型
+       - Carousel实体: 轮播图信息模型
+       - 相应的Mapper: 数据访问接口
+       - 相应的Service: 业务逻辑处理
+       - 相应的Controller: 接口控制器
+
+3. 数据模型
+
+   3.1 Announcement实体
+       - id: 公告唯一标识(Long)
+       - title: 公告标题(String)
+       - content: 公告内容(String)，富文本格式
+       - type: 公告类型(枚举:通知/活动/提醒)
+       - createdAt: 创建时间(LocalDateTime)
+       - updatedAt: 更新时间(LocalDateTime)
+
+   3.2 News实体
+       - id: 新闻唯一标识(Long)
+       - title: 新闻标题(String)
+       - content: 新闻内容(String)，富文本格式
+       - author: 作者(String)
+       - coverImage: 封面图片(String)，存储路径
+       - createdAt: 创建时间(LocalDateTime)
+       - updatedAt: 更新时间(LocalDateTime)
+
+   3.3 Carousel实体
+       - id: 轮播图唯一标识(Long)
+       - image: 图片路径(String)
+       - title: 标题(String)
+       - tag: 标签(String)
+       - description: 描述(String)
+       - sortOrder: 排序号(Integer)
+       - createdAt: 创建时间(LocalDateTime)
+       - updatedAt: 更新时间(LocalDateTime)
+
+4. 业务流程
+
+   4.1 公告管理流程
+       1. 管理员创建公告
+       2. 填写公告标题和内容
+       3. 选择公告类型
+       4. 发布公告
+       5. 业主可查看公告列表和详情
+
+   4.2 新闻管理流程
+       1. 管理员创建新闻
+       2. 填写新闻标题、作者和内容
+       3. 上传封面图片
+       4. 发布新闻
+       5. 业主可查看新闻列表和详情
+
+   4.3 轮播图管理流程
+       1. 管理员上传轮播图
+       2. 设置标题、标签和描述
+       3. 设置排序号
+       4. 发布轮播图
+       5. 轮播图显示在系统首页
+
+5. 服务接口
+
+   5.1 AnnouncementService
+       - list: 分页查询公告列表
+       - getById: 根据ID查询公告
+       - add: 添加公告
+       - update: 更新公告
+       - delete: 删除公告
+       - batchDelete: 批量删除公告
+       - getLatest: 获取最新公告列表
+
+   5.2 NewsService
+       - list: 分页查询新闻列表
+       - getById: 根据ID查询新闻
+       - add: 添加新闻
+       - update: 更新新闻
+       - delete: 删除新闻
+       - batchDelete: 批量删除新闻
+
+   5.3 CarouselService
+       - list: 分页查询轮播图列表
+       - getById: 根据ID查询轮播图
+       - add: 添加轮播图
+       - update: 更新轮播图
+       - delete: 删除轮播图
+       - batchDelete: 批量删除轮播图
+       - updateSort: 调整轮播图排序
+       - listAll: 获取所有轮播图列表
+
+6. 数据校验
+
+   6.1 公告校验
+       - 标题不能为空
+       - 内容不能为空
+       - 类型必须有效
+
+   6.2 新闻校验
+       - 标题不能为空
+       - 内容不能为空
+       - 作者不能为空
+
+   6.3 轮播图校验
+       - 图片路径不能为空
+       - 标题不能为空
+       - 排序号必须为正整数
+
+7. 关联约束
+
+   7.1 删除公告约束
+       - 无特殊约束，可直接删除
+
+   7.2 删除新闻约束
+       - 无特殊约束，可直接删除
+
+   7.3 删除轮播图约束
+       - 无特殊约束，可直接删除
+
+8. 代码流程
+
+   8.1 公告发布流程
+       Controller -> AnnouncementService.add() -> 
+       设置创建和更新时间 -> AnnouncementMapper.insert() -> 
+       返回结果
+
+   8.2 新闻发布流程
+       Controller -> NewsService.add() -> 
+       NewsMapper.insert() -> 
+       返回结果
+
+   8.3 轮播图发布流程
+       Controller -> CarouselService.add() -> 
+       检查排序号 -> 设置创建和更新时间 -> 
+       CarouselMapper.insert() -> 
+       返回结果
+
+9. 异常处理
+
+   9.1 数据不存在
+       - 公告不存在: Result.error("-1", "公告不存在")
+       - 新闻不存在: Result.error("-1", "新闻不存在")
+       - 轮播图不存在: Result.error("-1", "轮播图不存在")
+
+   9.2 参数错误
+       - 请选择要删除的记录: Result.error("-1", "请选择要删除的记录")
+
+10. 日志记录
+
+    10.1 操作日志
+        - 添加公告: LOGGER.info("Adding new announcement: {}", announcement)
+        - 更新公告: LOGGER.info("Updating announcement: {}", announcement)
+        - 删除公告: LOGGER.info("Deleting announcement: {}", id)
+        - 添加新闻: LOGGER.info("Adding new news: {}", news)
+        - 更新新闻: LOGGER.info("Updating news: {}", news)
+        - 删除新闻: LOGGER.info("Deleting news: {}", id)
+        - 添加轮播图: LOGGER.info("Adding new carousel: {}", carousel)
+        - 更新轮播图: LOGGER.info("Updating carousel: {}", carousel)
+        - 删除轮播图: LOGGER.info("Deleting carousel: {}", id)
+
+    10.2 查询日志
+        - 公告列表查询: LOGGER.info("Listing announcements, pageNum: {}, pageSize: {}, title: {}, type: {}", pageNum, pageSize, title, type)
+        - 新闻列表查询: LOGGER.info("Listing news, pageNum: {}, pageSize: {}, title: {}", pageNum, pageSize, title)
+        - 轮播图列表查询: LOGGER.info("Listing carousels, pageNum: {}, pageSize: {}, title: {}, tag: {}", pageNum, pageSize, title, tag)
+
+11. 性能优化
+
+    11.1 查询优化
+        - 使用分页查询减少数据量
+        - 条件查询使用索引字段
+        - 轮播图按排序号排序提高展示效率
+
+    11.2 事务管理
+        - 使用@Transactional注解确保数据一致性
+        - 批量操作使用事务保证原子性
+
+12. 总结
+
+    内容管理模块作为物业管理系统的信息发布平台，提供了公告、新闻和轮播图的全面管理功能。通过合理的数据模型设计和严格的业务逻辑，确保了内容发布的规范性和高效性。
+
+    该模块采用分层架构，使用MyBatis-Plus简化数据访问，通过事务管理确保数据一致性，使用日志记录关键操作，为物业公司提供了完善的内容管理工具。
+
+    在实现过程中，特别注重了内容的分类管理和排序展示，同时通过富文本编辑器支持丰富的内容格式，提高了信息展示的质量和用户体验。
+
+13. 流程图与详细说明
+
+    13.1 公告发布流程（中文详细描述）
+        1. 管理员登录系统
+        2. 进入公告管理页面
+        3. 点击"新增公告"按钮
+        4. 填写公告标题
+        5. 使用富文本编辑器编写公告内容
+        6. 选择公告类型
+        7. 提交公告信息
+        8. 系统验证信息完整性
+        9. 创建公告记录
+        10. 公告发布成功，显示在公告列表中
+        11. 业主可在公告列表中查看新发布的公告
+
+    13.2 轮播图管理流程（中文详细描述）
+        1. 管理员登录系统
+        2. 进入轮播图管理页面
+        3. 点击"新增轮播图"按钮
+        4. 上传轮播图片
+        5. 填写标题、标签和描述
+        6. 设置排序号（可选）
+        7. 提交轮播图信息
+        8. 系统验证信息完整性
+        9. 如未设置排序号，自动设置为当前最大排序号+1
+        10. 创建轮播图记录
+        11. 轮播图添加成功，显示在轮播图列表中
+        12. 轮播图按排序号顺序显示在系统首页
+
+    13.3 公告发布流程图
+    
+    +-------------+    公告信息      +-------------+
+    |             |----------------->|             |
+    |   管理员    |                  |   后端API   |
+    |             |<-----------------|             |
+    +-------------+    发布结果      +-------------+
+                                            |
+                                            | 调用
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | AnnouncementService|
+                                   | add()            |
+                                   +------------------+
+                                            |
+                                            | 验证
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 检查标题和内容   |
+                                   |                  |
+                                   +------------------+
+                                            |
+                                            | 验证通过
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 设置创建和       |
+                                   | 更新时间         |
+                                   +------------------+
+                                            |
+                                            | 创建记录
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | AnnouncementMapper|
+                                   | insert()         |
+                                   +------------------+
+                                            |
+                                            | 返回结果
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | Result           |
+                                   | 封装返回结果     |
+                                   +------------------+
+    
+    
+    13.4 轮播图管理流程图
+    
+    +-------------+    轮播图信息    +-------------+
+    |             |----------------->|             |
+    |   管理员    |                  |   后端API   |
+    |             |<-----------------|             |
+    +-------------+    操作结果      +-------------+
+                                            |
+                                            | 调用
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | CarouselService  |
+                                   | add()            |
+                                   +------------------+
+                                            |
+                                            | 检查
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 检查排序号       |
+                                   |                  |
+                                   +------------------+
+                                            |
+                                            | 未设置排序号
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 获取最大排序号   |
+                                   | 并设置为最大+1   |
+                                   +------------------+
+                                            |
+                                            | 设置时间
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 设置创建和       |
+                                   | 更新时间         |
+                                   +------------------+
+                                            |
+                                            | 创建记录
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | CarouselMapper   |
+                                   | insert()         |
+                                   +------------------+
+                                            |
+                                            | 返回结果
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | Result           |
+                                   | 封装返回结果     |
+                                   +------------------+ 

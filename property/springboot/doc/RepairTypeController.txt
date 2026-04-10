@@ -1,0 +1,105 @@
+维修类型管理接口文档
+
+1. 分页查询维修类型
+请求路径: GET /repair-type/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - name: 类型名称 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "name": "水管维修",
+                "description": "修理水管漏水、更换水管等",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取维修类型
+请求路径: GET /repair-type/{id}
+参数:
+  - id: 维修类型ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 维修类型信息，格式同上
+    }
+}
+
+3. 添加维修类型
+请求路径: POST /repair-type
+请求体:
+{
+    "name": "水管维修",
+    "description": "修理水管漏水、更换水管等"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新维修类型
+请求路径: PUT /repair-type/{id}
+参数:
+  - id: 维修类型ID (路径参数)
+请求体: 同添加维修类型
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除维修类型
+请求路径: DELETE /repair-type/{id}
+参数:
+  - id: 维修类型ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除维修类型
+请求路径: DELETE /repair-type/batch
+参数:
+  - ids: 维修类型ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "维修类型不存在"
+- "维修类型名称已存在"
+- "该维修类型已被使用，无法删除"
+- "选中的维修类型中存在已被使用的类型，无法删除"
+
+字段说明:
+- name: 维修类型名称
+- description: 类型描述
+- createdAt: 创建时间
+
+注意事项：
+1. 维修类型名称不能重复
+2. 删除前会检查是否有维修记录使用该类型 

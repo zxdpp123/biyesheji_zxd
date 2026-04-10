@@ -1,0 +1,172 @@
+通知管理接口文档
+==============
+
+1. 分页查询通知列表
+-----------------
+接口地址: GET /notification/page
+接口描述: 分页获取通知列表
+请求参数:
+  - pageNum: Integer, 页码, 默认值1
+  - pageSize: Integer, 每页数量, 默认值10
+  - receiverId: Long, 接收人ID, 可选
+  - receiverType: String, 接收人类型(OWNER/ADMIN/MAINTENANCE/VOLUNTEER), 可选
+返回数据:
+  {
+    "code": "200",
+    "msg": "success",
+    "data": {
+      "records": [{
+        "id": Long,
+        "receiverId": Long,
+        "title": String,
+        "content": String,
+        "receiverType": String,
+        "isRead": Integer,
+        "createdAt": DateTime,
+        "updatedAt": DateTime,
+        "receiver": {
+          // 接收人信息
+        }
+      }],
+      "total": Long,
+      "size": Integer,
+      "current": Integer
+    }
+  }
+
+2. 根据ID查询通知
+---------------
+接口地址: GET /notification/{id}
+接口描述: 获取指定ID的通知详情
+请求参数:
+  - id: Long, 通知ID, 路径参数
+返回数据:
+  {
+    "code": "200",
+    "msg": "success",
+    "data": {
+      // 通知详情
+    }
+  }
+
+3. 根据用户ID查询通知
+------------------
+接口地址: GET /notification/user/{userId}
+接口描述: 获取指定用户的所有通知
+请求参数:
+  - userId: Long, 用户ID, 路径参数
+返回数据:
+  {
+    "code": "200",
+    "msg": "success",
+    "data": [
+      // 通知列表
+    ]
+  }
+
+4. 新增通知
+----------
+接口地址: POST /notification
+接口描述: 创建新的通知
+请求体:
+  {
+    "receiverId": Long,    // 接收人ID
+    "title": String,       // 通知标题
+    "content": String,     // 通知内容
+    "receiverType": String // 接收人类型
+  }
+返回数据:
+  {
+    "code": "200",
+    "msg": "success"
+  }
+
+5. 群发通知
+----------
+接口地址: POST /notification/send-to-all
+接口描述: 向指定类型的所有用户发送通知
+请求参数:
+  - receiverType: String, 接收人类型(OWNER/ADMIN/MAINTENANCE/VOLUNTEER)
+请求体:
+  {
+    "title": String,   // 通知标题
+    "content": String  // 通知内容
+  }
+返回数据:
+  {
+    "code": "200",
+    "msg": "success"
+  }
+
+6. 更新通知
+----------
+接口地址: PUT /notification
+接口描述: 更新现有通知
+请求体:
+  {
+    "id": Long,           // 通知ID
+    "title": String,      // 通知标题
+    "content": String,    // 通知内容
+    "isRead": Integer     // 是否已读
+  }
+返回数据:
+  {
+    "code": "200",
+    "msg": "success"
+  }
+
+7. 删除通知
+----------
+接口地址: DELETE /notification/{id}
+接口描述: 删除指定ID的通知
+请求参数:
+  - id: Long, 通知ID, 路径参数
+返回数据:
+  {
+    "code": "200",
+    "msg": "success"
+  }
+
+8. 批量删除通知
+-------------
+接口地址: DELETE /notification/batch
+接口描述: 批量删除多个通知
+请求体:
+  [
+    Long  // 通知ID列表
+  ]
+返回数据:
+  {
+    "code": "200",
+    "msg": "success"
+  }
+
+错误码说明
+========
+- 200: 操作成功
+- -1: 操作失败，具体错误信息在msg字段中说明
+
+数据结构
+=======
+1. Notification
+--------------
+{
+  "id": Long,           // 通知ID
+  "receiverId": Long,   // 接收人ID
+  "title": String,      // 通知标题
+  "content": String,    // 通知内容
+  "receiverType": String, // 接收人类型(OWNER/ADMIN/MAINTENANCE/VOLUNTEER)
+  "isRead": Integer,    // 是否已读
+  "createdAt": DateTime,// 创建时间
+  "updatedAt": DateTime,// 更新时间
+  "receiver": {         // 接收人信息
+    // User对象
+  }
+}
+
+2. ReceiverType枚举
+-----------------
+- OWNER: 业主
+- ADMIN: 管理员
+- MAINTENANCE: 维修人员
+- VOLUNTEER: 志愿者 

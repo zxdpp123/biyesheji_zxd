@@ -1,0 +1,108 @@
+Spring Boot项目结构设计文档
+
+1. 项目概述
+   本项目是一个基于Spring Boot的物业管理系统，旨在提供房产管理、通知发送、用户管理等功能。
+
+2. 技术栈
+   - 后端框架: Spring Boot
+   - 数据持久层: MyBatis-Plus
+   - 安全框架: Spring Security
+   - 日志框架: SLF4J + Logback
+   - 接口文档: Swagger (Knife4j)
+   - 数据库: MySQL
+   - 事务管理: Spring Transaction
+
+3. 项目结构
+   - src
+     - main
+       - java
+         - org.example.springboot
+           - common: 通用类目录，如自定义响应结构等
+           - config: 配置类目录，如Swagger配置、数据库配置等
+           - controller: 控制器目录，处理HTTP请求
+           - dto: 数据传输对象目录
+           - entity: 实体类目录，与数据库表结构对应
+           - mapper: MyBatis Mapper接口目录，用于数据库操作
+           - service: 服务接口及实现目录，业务逻辑处理
+           - util: 工具类目录，文件操作、JWT生成，日期工具，菜单树构建工具
+       - resources
+         - mapper: MyBatis XML映射文件目录
+         - static: 静态资源目录
+         - templates: 模板文件目录
+         - application.properties: 应用配置文件
+
+4. 核心模块
+   4.1 用户管理模块
+     - 功能: 用户注册、登录、权限管理、密码修改、用户信息维护
+     - 组件: UserController, UserService, UserMapper
+     - 特点: 支持多角色(管理员/业主/维修人员)、JWT token认证
+
+   4.2 房产管理模块
+     - 房屋管理
+       - 功能: 房屋信息管理、房屋类型管理、房屋状态跟踪
+       - 组件: HouseController, HouseTypeController, HouseService, HouseTypeService
+     - 业主管理
+       - 功能: 业主信息管理、家庭成员管理、入住管理
+       - 组件: OwnerController, OwnerService, OwnerMapper
+
+   4.3 停车管理模块
+     - 车位管理
+       - 功能: 车位信息管理、公共/私人车位分配
+       - 组件: ParkingSpaceController, ParkingSpaceService
+     - 停车费管理
+       - 功能: 停车费计算、缴费管理、费用统计
+       - 组件: ParkingFeeController, ParkingFeeService
+
+   4.4 物业费管理模块
+     - 功能: 物业费计算、缴费管理、费用统计、自动计费
+     - 组件: PropertyFeeController, PropertyFeeService
+
+   4.5 维修服务模块
+     - 维修管理
+       - 功能: 维修申请、维修派单、维修跟踪、维修评价
+       - 组件: RepairRecordController, RepairRecordService
+     - 维修人员管理
+       - 功能: 维修人员信息管理、工作分配
+       - 组件: MaintenanceStaffController, MaintenanceStaffService
+
+   4.6 通知公告模块
+     - 通知管理
+       - 功能: 通知发布、查询、群发通知
+       - 组件: NotificationController, NotificationService
+     - 公告管理
+       - 功能: 公告发布、查询、类型管理
+       - 组件: AnnouncementController, AnnouncementService
+
+   4.7 投诉建议模块
+     - 功能: 投诉提交、处理跟踪、评价反馈
+     - 组件: ComplaintController, ComplaintService
+
+   4.8 宠物服务模块
+     - 功能: 宠物代喂服务申请、人员管理、服务跟踪
+     - 组件: PetSitterController, PetSittingRequestController
+
+   4.9 志愿活动模块
+     - 功能: 活动发布、报名管理、签到管理
+     - 组件: VolunteerActivityController, VolunteerRegistrationController
+
+   4.10 系统管理模块
+     - 功能: 系统参数配置、菜单管理、字典管理
+     - 组件: SystemConfigController, MenuController, DictController
+
+   4.11 文件管理模块
+     - 功能: 文件上传下载、图片管理
+     - 组件: FileController, FileService
+
+   4.12 短信服务模块
+     - 功能: 验证码发送、短信通知
+     - 组件: SmsController, SmsService
+
+5. 安全配置
+   - 使用Spring Security进行安全控制，包括用户认证和授权。
+
+6. 数据库设计
+   - 使用MySQL数据库，设计用户表、房产表、通知表等。
+
+
+总结:
+    该项目采用模块化设计，每个模块负责独立的功能，便于开发和维护。通过使用Spring Boot和相关技术栈，项目具有良好的扩展性和维护性。 

@@ -1,0 +1,100 @@
+后勤人员管理接口文档
+
+1. 分页查询后勤人员
+请求路径: GET /maintenance-staff/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "userId": 1,
+                "user": {
+                    // 用户信息，格式同用户接口
+                },
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取后勤人员
+请求路径: GET /maintenance-staff/{id}
+参数:
+  - id: 后勤人员ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 后勤人员信息，格式同上
+    }
+}
+
+3. 添加后勤人员
+请求路径: POST /maintenance-staff
+请求体:
+{
+    "userId": 1
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新后勤人员信息
+请求路径: PUT /maintenance-staff/{id}
+参数:
+  - id: 后勤人员ID (路径参数)
+请求体: 同添加后勤人员
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除后勤人员
+请求路径: DELETE /maintenance-staff/{id}
+参数:
+  - id: 后勤人员ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除后勤人员
+请求路径: DELETE /maintenance-staff/batch
+参数:
+  - ids: 后勤人员ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "后勤人员不存在"
+- "关联的用户不存在"
+- "用户角色必须是后勤人员"
+- "该用户已是后勤人员"
+- "该后勤人员存在未完成的维修工作，无法删除"
+- "该后勤人员存在未处理完成的投诉，无法删除"
+- "该后勤人员存在维修记录，无法删除"
+- "删除用户信息失败" 

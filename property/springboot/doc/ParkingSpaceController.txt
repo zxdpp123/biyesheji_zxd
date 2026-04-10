@@ -1,0 +1,123 @@
+停车位管理接口文档
+
+1. 分页查询停车位
+请求路径: GET /parking-space/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - type: 车位类型 (可选，PUBLIC-公共/PRIVATE-私人)
+  - location: 位置 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "location": "A区101",
+                "type": "PRIVATE",
+                "status": "OCCUPIED",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取停车位
+请求路径: GET /parking-space/{id}
+参数:
+  - id: 停车位ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 停车位信息，格式同上
+    }
+}
+
+3. 添加停车位
+请求路径: POST /parking-space
+请求体:
+{
+    "location": "A区101",
+    "type": "PRIVATE"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新停车位
+请求路径: PUT /parking-space/{id}
+参数:
+  - id: 停车位ID (路径参数)
+请求体: 同添加停车位
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除停车位
+请求路径: DELETE /parking-space/{id}
+参数:
+  - id: 停车位ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除停车位
+请求路径: DELETE /parking-space/batch
+参数:
+  - ids: 停车位ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 根据类型查询停车位列表
+请求路径: GET /parking-space/type/{type}
+参数:
+  - type: 车位类型 (PUBLIC/PRIVATE)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        // 停车位列表，每个元素格式同上
+    ]
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "车位不存在"
+- "车位位置已存在"
+- "该车位存在使用记录，无法删除"
+- "该车位存在停车费记录，无法删除"
+- "选中的车位中存在使用记录的车位，无法删除"
+- "选中的车位中存在停车费记录的车位，无法删除"
+
+字段说明:
+- location: 车位位置
+- type: 车位类型
+  - PUBLIC: 公共车位
+  - PRIVATE: 私人车位
+- status: 使用状态
+  - VACANT: 空置
+  - OCCUPIED: 已占用
+- createdAt: 创建时间 

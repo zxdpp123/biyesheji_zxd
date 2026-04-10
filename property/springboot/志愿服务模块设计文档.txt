@@ -1,0 +1,321 @@
+志愿服务模块设计文档
+
+1. 模块概述
+   
+   志愿服务模块是物业管理系统的特色功能组件，负责管理小区内的志愿活动发布、报名和签到等流程。该模块旨在促进小区居民参与公益活动，增强社区凝聚力，同时为物业公司提供志愿者管理的工具，提高社区服务质量。
+
+2. 系统架构
+
+   2.1 技术栈
+       - 后端框架: Spring Boot
+       - 数据持久层: MyBatis-Plus
+       - 日志框架: SLF4J + Logback
+       - 事务管理: Spring Transaction
+       - 数据校验: Jakarta Validation
+       - 接口文档: Swagger 3 (OpenAPI)
+
+   2.2 核心组件
+       - VolunteerActivity实体: 志愿活动信息模型
+       - VolunteerRegistration实体: 志愿活动报名信息模型
+       - 相应的Mapper: 数据访问接口
+       - 相应的Service: 业务逻辑处理
+       - 相应的Controller: 接口控制器
+
+3. 数据模型
+
+   3.1 VolunteerActivity实体
+       - id: 活动唯一标识(Long)
+       - name: 活动名称(String)
+       - startTime: 活动开始时间(LocalDateTime)
+       - endTime: 活动结束时间(LocalDateTime)
+       - location: 活动地点(String)
+       - description: 活动描述(String)
+       - maxParticipants: 最大参与人数(Integer)
+       - currentParticipants: 当前报名人数(Integer)
+       - contactPerson: 联系人(String)
+       - contactPhone: 联系电话(String)
+       - createdAt: 创建时间(LocalDateTime)
+       - updatedAt: 更新时间(LocalDateTime)
+
+   3.2 VolunteerRegistration实体
+       - id: 报名记录唯一标识(Long)
+       - activityId: 活动ID(Long)
+       - volunteerId: 志愿者ID(Long)，关联业主
+       - status: 报名状态(枚举:已报名/已签到)
+       - registerTime: 报名时间(LocalDateTime)
+       - createdAt: 创建时间(LocalDateTime)
+       - updatedAt: 更新时间(LocalDateTime)
+       - activity: 活动信息(VolunteerActivity)，非持久化字段
+       - volunteer: 志愿者信息(Owner)，非持久化字段
+
+4. 业务流程
+
+   4.1 志愿活动发布流程
+       1. 管理员创建志愿活动
+       2. 设置活动基本信息(名称、时间、地点等)
+       3. 设置活动人数限制
+       4. 发布活动
+       5. 业主可查看活动列表
+
+   4.2 志愿活动报名流程
+       1. 业主查看志愿活动列表
+       2. 选择感兴趣的活动
+       3. 提交报名申请
+       4. 系统检查活动人数是否已满
+       5. 创建报名记录
+       6. 更新活动当前报名人数
+
+   4.3 志愿活动签到流程
+       1. 活动开始时，志愿者到场
+       2. 管理员为志愿者进行签到操作
+       3. 系统更新报名记录状态为已签到
+       4. 记录志愿服务时长
+
+   4.4 志愿活动取消报名流程
+       1. 业主查看已报名的活动
+       2. 选择需要取消的活动
+       3. 提交取消申请
+       4. 系统检查活动是否已开始
+       5. 删除报名记录
+       6. 更新活动当前报名人数
+
+5. 服务接口
+
+   5.1 VolunteerActivityService
+       - list: 分页查询志愿活动
+       - getById: 根据ID查询志愿活动
+       - add: 添加志愿活动
+       - update: 更新志愿活动
+       - delete: 删除志愿活动
+       - batchDelete: 批量删除志愿活动
+       - register: 报名参加志愿活动
+       - cancelRegistration: 取消报名
+
+   5.2 VolunteerRegistrationService
+       - list: 分页查询报名记录
+       - getById: 根据ID查询报名记录
+       - checkIn: 志愿者签到
+       - cancel: 取消报名
+       - fillAssociatedInfo: 填充报名记录关联信息
+
+6. 数据校验
+
+   6.1 志愿活动校验
+       - 活动名称不能为空
+       - 开始时间不能晚于结束时间
+       - 最大参与人数必须大于0
+       - 更新时最大参与人数不能小于当前报名人数
+
+   6.2 报名记录校验
+       - 活动必须存在
+       - 志愿者必须存在
+       - 活动未开始才能报名
+       - 活动人数未满才能报名
+       - 不能重复报名同一活动
+
+7. 关联约束
+
+   7.1 删除志愿活动约束
+       - 只能删除未开始或已结束的活动
+       - 删除活动时同时删除相关的报名记录
+
+   7.2 取消报名约束
+       - 只能取消未开始活动的报名
+
+8. 代码流程
+
+   8.1 志愿活动发布流程
+       Controller -> VolunteerActivityService.add() -> 
+       检查活动时间和人数限制 -> 设置初始报名人数为0 -> 
+       VolunteerActivityMapper.insert() -> 
+       返回结果
+
+   8.2 志愿活动报名流程
+       Controller -> VolunteerActivityService.register() -> 
+       检查活动和志愿者 -> 验证活动状态和人数 -> 
+       创建报名记录 -> VolunteerRegistrationMapper.insert() -> 
+       更新活动报名人数 -> VolunteerActivityMapper.updateById() -> 
+       返回结果
+
+   8.3 志愿者签到流程
+       Controller -> VolunteerRegistrationService.checkIn() -> 
+       检查报名记录 -> 验证活动时间 -> 
+       更新报名状态为已签到 -> VolunteerRegistrationMapper.updateById() -> 
+       返回结果
+
+9. 异常处理
+
+   9.1 数据不存在
+       - 志愿活动不存在: Result.error("-1", "志愿活动不存在")
+       - 报名记录不存在: Result.error("-1", "报名记录不存在")
+       - 志愿者不存在: Result.error("-1", "志愿者不存在")
+
+   9.2 业务规则错误
+       - 活动已开始: Result.error("-1", "活动已开始，无法报名/取消报名")
+       - 活动人数已满: Result.error("-1", "活动报名人数已达上限")
+       - 已报名该活动: Result.error("-1", "已报名该活动")
+       - 不在活动时间内: Result.error("-1", "不在活动时间内，无法签到")
+
+10. 日志记录
+
+    10.1 操作日志
+        - 添加活动: LOGGER.info("Adding new volunteer activity: {}", activity)
+        - 更新活动: LOGGER.info("Updating volunteer activity: {}", activity)
+        - 删除活动: LOGGER.info("Deleting volunteer activity: {}", id)
+        - 报名活动: LOGGER.info("Registering volunteer activity: activityId={}, volunteerId={}", activityId, volunteerId)
+        - 取消报名: LOGGER.info("Canceling volunteer registration: activityId={}, volunteerId={}", activityId, volunteerId)
+        - 志愿者签到: LOGGER.info("Checking in volunteer registration: {}", id)
+
+    10.2 查询日志
+        - 活动列表查询: LOGGER.info("Listing volunteer activities, pageNum: {}, pageSize: {}, name: {}", pageNum, pageSize, name)
+        - 报名记录查询: LOGGER.info("Listing volunteer registrations, pageNum: {}, pageSize: {}, name: {}, volunteerId: {}", pageNum, pageSize, name, volunteerId)
+
+11. 性能优化
+
+    11.1 查询优化
+        - 使用分页查询减少数据量
+        - 条件查询使用索引字段
+        - 关联查询使用非持久化字段
+
+    11.2 事务管理
+        - 使用@Transactional注解确保数据一致性
+        - 批量操作使用事务保证原子性
+
+12. 总结
+
+    志愿服务模块作为物业管理系统的特色功能，提供了志愿活动发布、报名和签到的全流程管理。通过合理的数据模型设计和严格的业务逻辑，确保了志愿活动管理的规范性和高效性。
+
+    该模块采用分层架构，使用MyBatis-Plus简化数据访问，通过事务管理确保数据一致性，使用日志记录关键操作，为物业公司提供了完善的志愿服务管理工具。
+
+    在实现过程中，特别注重了活动人数控制和时间限制的准确性，同时通过关联查询优化了数据访问性能，提高了系统响应速度。
+
+13. 流程图与详细说明
+
+    13.1 志愿活动发布流程（中文详细描述）
+        1. 管理员登录系统
+        2. 进入志愿活动管理页面
+        3. 点击"新增活动"按钮
+        4. 填写活动基本信息(名称、时间、地点等)
+        5. 设置活动人数限制
+        6. 提交活动信息
+        7. 系统验证活动信息
+        8. 创建活动记录
+        9. 活动发布成功，显示在活动列表中
+        10. 业主可在活动列表中查看新发布的活动
+
+    13.2 志愿活动报名流程（中文详细描述）
+        1. 业主登录系统
+        2. 进入志愿活动列表页面
+        3. 浏览可报名的活动
+        4. 选择感兴趣的活动
+        5. 点击"报名"按钮
+        6. 系统检查活动状态和人数限制
+        7. 创建报名记录
+        8. 更新活动当前报名人数
+        9. 报名成功，业主可在"我的活动"中查看已报名的活动
+        10. 管理员可在报名记录中查看新增的报名信息
+
+    13.3 志愿活动发布流程图
+    
+    +-------------+    活动信息      +-------------+
+    |             |----------------->|             |
+    |   管理员    |                  |   后端API   |
+    |             |<-----------------|             |
+    +-------------+    发布结果      +-------------+
+                                            |
+                                            | 调用
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | VolunteerActivity|
+                                   | Service.add()    |
+                                   +------------------+
+                                            |
+                                            | 验证
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 检查活动时间     |
+                                   | 和人数限制       |
+                                   +------------------+
+                                            |
+                                            | 验证通过
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 设置初始报名     |
+                                   | 人数为0          |
+                                   +------------------+
+                                            |
+                                            | 创建记录
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | VolunteerActivity|
+                                   | Mapper.insert()  |
+                                   +------------------+
+                                            |
+                                            | 返回结果
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | Result           |
+                                   | 封装返回结果     |
+                                   +------------------+
+    
+    
+    13.4 志愿活动报名流程图
+    
+    +-------------+    报名请求      +-------------+
+    |             |----------------->|             |
+    |    业主     |                  |   后端API   |
+    |             |<-----------------|             |
+    +-------------+    报名结果      +-------------+
+                                            |
+                                            | 调用
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | VolunteerActivity|
+                                   | Service.register()|
+                                   +------------------+
+                                            |
+                                            | 检查
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 检查活动和志愿者 |
+                                   |                  |
+                                   +------------------+
+                                            |
+                                            | 检查通过
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 验证活动状态     |
+                                   | 和人数限制       |
+                                   +------------------+
+                                            |
+                                            | 验证通过
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 创建报名记录     |
+                                   |                  |
+                                   +------------------+
+                                            |
+                                            | 创建成功
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | 更新活动报名人数 |
+                                   |                  |
+                                   +------------------+
+                                            |
+                                            | 返回结果
+                                            v
+                                   +------------------+
+                                   |                  |
+                                   | Result           |
+                                   | 封装返回结果     |
+                                   +------------------+ 

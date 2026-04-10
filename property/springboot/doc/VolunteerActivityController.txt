@@ -1,0 +1,121 @@
+志愿活动管理接口文档
+
+1. 分页查询志愿活动
+请求路径: GET /volunteer-activity/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "title": "社区清洁日",
+                "description": "清理社区公共区域卫生",
+                "startTime": "2024-01-15 09:00:00",
+                "endTime": "2024-01-15 12:00:00",
+                "location": "小区中心广场",
+                "maxParticipants": 20,
+                "currentParticipants": 5,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取志愿活动
+请求路径: GET /volunteer-activity/{id}
+参数:
+  - id: 活动ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 活动信息，格式同上
+    }
+}
+
+3. 添加志愿活动
+请求路径: POST /volunteer-activity
+请求体:
+{
+    "title": "社区清洁日",
+    "description": "清理社区公共区域卫生",
+    "startTime": "2024-01-15 09:00:00",
+    "endTime": "2024-01-15 12:00:00",
+    "location": "小区中心广场",
+    "maxParticipants": 20
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新志愿活动
+请求路径: PUT /volunteer-activity/{id}
+参数:
+  - id: 活动ID (路径参数)
+请求体: 同添加志愿活动
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除志愿活动
+请求路径: DELETE /volunteer-activity/{id}
+参数:
+  - id: 活动ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除志愿活动
+请求路径: DELETE /volunteer-activity/batch
+参数:
+  - ids: 活动ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "志愿活动不存在"
+- "活动已开始，无法修改"
+- "活动开始时间不能早于当前时间"
+- "活动结束时间不能早于开始时间"
+- "该活动已有人报名，无法删除"
+- "选中的活动中存在已有人报名的活动，无法删除"
+
+字段说明:
+- title: 活动标题
+- description: 活动描述
+- startTime: 开始时间
+- endTime: 结束时间
+- location: 活动地点
+- maxParticipants: 最大参与人数
+- currentParticipants: 当前参与人数
+- createdAt: 创建时间
+
+注意事项：
+1. 活动开始后不能修改
+2. 有人报名的活动不能删除
+3. 报名人数不能超过最大参与人数 

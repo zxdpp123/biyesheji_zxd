@@ -1,0 +1,128 @@
+字典项管理接口文档
+
+1. 分页查询字典项
+请求路径: GET /dictitem/findPage
+参数:
+  - currentPage: 页码
+  - size: 每页大小
+  - code: 字典类型编码
+  - itemKey: 字典项键名 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "dictTypeCode": "gender",
+                "itemKey": "male",
+                "itemValue": "男",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据字典类型编码查询字典项列表
+请求路径: GET /dictitem/findByType
+参数:
+  - code: 字典类型编码
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        {
+            "id": 1,
+            "dictTypeCode": "gender",
+            "itemKey": "male",
+            "itemValue": "男"
+        }
+    ]
+}
+
+3. 查询所有字典项
+请求路径: GET /dictitem/findAll
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        // 字典项列表，格式同上
+    ]
+}
+
+4. 新增/修改字典项
+请求路径: POST /dictitem/save
+请求体:
+{
+    "dictTypeCode": "gender",
+    "itemKey": "male",
+    "itemValue": "男"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 更新字典项
+请求路径: PUT /dictitem/{id}
+参数:
+  - id: 字典项ID (路径参数)
+请求体: 同新增字典项
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 删除字典项
+请求路径: DELETE /dictitem/deleteById/{id}
+参数:
+  - id: 字典项ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 批量删除字典项
+请求路径: POST /dictitem/deleteBatch
+请求体:
+  - idList: 字典项ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "字典项不存在"
+- "字典类型编码不能为空"
+- "字典项键名不能为空"
+- "字典项值不能为空"
+- "该字典项键名已存在"
+
+字段说明:
+- dictTypeCode: 字典类型编码
+- itemKey: 字典项键名
+- itemValue: 字典项值
+- createdAt: 创建时间
+
+注意事项：
+1. 字典类型编码和键名组合必须唯一
+2. 字典项键名在同一字典类型下不能重复
+3. 删除字典类型会同时删除其下所有字典项
+4. 系统内置字典项不允许删除 

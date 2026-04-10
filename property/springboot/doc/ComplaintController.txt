@@ -1,0 +1,157 @@
+投诉管理接口文档
+
+1. 分页查询投诉记录
+请求路径: GET /complaint/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "complainantId": 1,
+                "complainant": {
+                    "user": {
+                        "name": "张三"
+                    }
+                },
+                "title": "噪音扰民",
+                "content": "楼上装修噪音太大",
+                "handlerId": 1,
+                "handler": {
+                    "user": {
+                        "name": "李四"
+                    }
+                },
+                "status": "PENDING",
+                "result": null,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取投诉记录
+请求路径: GET /complaint/{id}
+参数:
+  - id: 投诉记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 投诉记录信息，格式同上
+    }
+}
+
+3. 添加投诉记录
+请求路径: POST /complaint
+请求体:
+{
+    "complainantId": 1,
+    "title": "噪音扰民",
+    "content": "楼上装修噪音太大"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新投诉记录
+请求路径: PUT /complaint/{id}
+参数:
+  - id: 投诉记录ID (路径参数)
+请求体: 同添加投诉记录
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除投诉记录
+请求路径: DELETE /complaint/{id}
+参数:
+  - id: 投诉记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除投诉记录
+请求路径: DELETE /complaint/batch
+参数:
+  - ids: 投诉记录ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 处理投诉
+请求路径: PUT /complaint/process/{id}
+参数:
+  - id: 投诉记录ID (路径参数)
+  - handlerId: 处理人员ID
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+8. 完成投诉处理
+请求路径: PUT /complaint/complete/{id}
+参数:
+  - id: 投诉记录ID (路径参数)
+请求体:
+{
+    "result": "已与业主沟通，要求装修方控制施工时间和噪音"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "投诉记录不存在"
+- "投诉人不存在"
+- "处理人员不存在"
+- "只能删除待处理的投诉记录"
+- "只能处理待处理的投诉记录"
+- "只能完成处理中的投诉记录"
+
+字段说明:
+- complainantId: 投诉人ID（业主）
+- title: 投诉标题
+- content: 投诉内容
+- handlerId: 处理人员ID
+- status: 投诉状态
+  - PENDING: 待处理
+  - PROCESSING: 处理中
+  - COMPLETED: 已完成
+- result: 处理结果
+- createdAt: 创建时间
+
+注意事项：
+1. 投诉记录状态流转：
+   - 创建时为待处理状态
+   - 分配处理人员后变为处理中状态
+   - 处理完成后变为已完成状态
+2. 只能删除待处理的记录
+3. 处理完成后不能修改记录 

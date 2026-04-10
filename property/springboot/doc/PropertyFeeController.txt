@@ -1,0 +1,157 @@
+物业费管理接口文档
+
+1. 分页查询物业费记录
+请求路径: GET /property-fee/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "ownerId": 1,
+                "owner": {
+                    "user": {
+                        "name": "张三"
+                    }
+                },
+                "houseId": 1,
+                "house": {
+                    "address": "1栋1单元101",
+                    "houseType": {
+                        "name": "三室两厅",
+                        "area": 120.5,
+                        "propertyFeeUnit": 3.5
+                    }
+                },
+                "feeDate": "2024-01",
+                "amount": 421.75,
+                "status": "UNPAID",
+                "paymentTime": null,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取物业费记录
+请求路径: GET /property-fee/{id}
+参数:
+  - id: 物业费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 物业费记录信息，格式同上
+    }
+}
+
+3. 添加物业费记录
+请求路径: POST /property-fee
+请求体:
+{
+    "ownerId": 1,
+    "houseId": 1,
+    "feeDate": "2024-01",
+    "amount": 421.75
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新物业费记录
+请求路径: PUT /property-fee/{id}
+参数:
+  - id: 物业费记录ID (路径参数)
+请求体: 同添加物业费记录
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除物业费记录
+请求路径: DELETE /property-fee/{id}
+参数:
+  - id: 物业费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除物业费记录
+请求路径: DELETE /property-fee/batch
+参数:
+  - ids: 物业费记录ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 缴费
+请求路径: PUT /property-fee/pay/{id}
+参数:
+  - id: 物业费记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+8. 计算物业费
+请求路径: GET /property-fee/calculate
+参数:
+  - ownerId: 业主ID
+  - feeDate: 费用月份 (格式：yyyy-MM)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": 421.75
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "物业费记录不存在"
+- "业主不存在"
+- "房屋不存在"
+- "该月物业费记录已存在"
+- "该物业费已缴纳"
+- "只能删除未缴费的物业费记录"
+
+字段说明:
+- ownerId: 业主ID
+- owner: 业主信息
+- houseId: 房屋ID
+- house: 房屋信息
+- feeDate: 费用月份
+- amount: 费用金额
+- status: 缴费状态
+  - UNPAID: 未缴费
+  - PAID: 已缴费
+- paymentTime: 缴费时间
+- createdAt: 创建时间
+
+注意事项：
+1. 物业费金额计算公式：房屋面积 × 物业费单价
+2. 同一业主同一月份只能有一条物业费记录
+3. 只能删除未缴费的记录
+4. 缴费后会自动记录缴费时间 

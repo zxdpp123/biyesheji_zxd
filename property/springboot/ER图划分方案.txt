@@ -1,0 +1,334 @@
+万达物业管理系统ER图划分方案
+
+一、划分方案
+
+ER图1：用户与房产管理
+包含表：
+- user (用户表)
+- owner (业主表)
+- house (房屋表)
+- house_type (房屋类型表)
+- maintenance_staff (后勤人员表)
+- parking_space (车位表)
+- private_parking (私人车位使用记录表)
+- sys_menu (系统菜单表)
+
+ER图2：服务与活动管理
+包含表：
+- repair_type (维修项目类型表)
+- repair_record (维修记录表)
+- complaint (投诉记录表)
+- volunteer_activity (志愿活动表)
+- volunteer_registration (志愿活动报名表)
+- pet_sitter (宠物代喂人员表)
+- pet_sitting_request (宠物代喂服务请求表)
+
+ER图3：费用与内容管理
+包含表：
+- property_fee (物业费记录表)
+- parking_fee (停车费记录表)
+- announcement (公告表)
+- news (新闻表)
+- carousel (轮播图表)
+- notification (通知表)
+- system_config (系统参数表)
+- sys_dict (系统字典表)
+- dict_item (系统字典项表)
+
+二、关系说明
+
+1. 用户与房产管理关系
+- user 1--1 maintenance_staff (一个后勤人员对应一个用户)
+- user 1--1 owner (一个业主对应一个用户)
+- house_type 1--n house (一个房屋类型可以对应多个房屋)
+- house 1--n owner (一个房屋可以对应多个业主)
+- owner 1--n private_parking (一个业主可以有多个私人车位)
+- parking_space 1--1 private_parking (一个私人车位对应一个车位)
+
+2. 服务与活动管理关系
+- owner 1--n repair_record (一个业主可以提交多个维修记录)
+- maintenance_staff 1--n repair_record (一个维修人员可以处理多个维修记录)
+- repair_type 1--n repair_record (一个维修类型可以对应多个维修记录)
+- house 1--n repair_record (一个房屋可以有多个维修记录)
+- owner 1--n complaint (一个业主可以提交多个投诉)
+- user 1--n complaint (一个用户可以处理多个投诉)
+- owner 1--n pet_sitting_request (一个业主可以提交多个宠物代喂请求)
+- pet_sitter 1--n pet_sitting_request (一个宠物代喂人员可以处理多个请求)
+- user 1--n volunteer_registration (一个用户可以报名多个志愿活动)
+- volunteer_activity 1--n volunteer_registration (一个志愿活动可以有多个报名记录)
+
+3. 费用与内容管理关系
+- owner 1--n property_fee (一个业主可以有多个物业费记录)
+- house 1--n property_fee (一个房屋可以有多个物业费记录)
+- parking_space 1--n parking_fee (一个车位可以有多个停车费记录)
+- sys_dict 1--n dict_item (一个字典类型可以有多个字典项)
+- user 1--n notification (一个用户可以收到多个通知)
+
+三、PlantUML代码
+
+ER图1：用户与房产管理
+@startuml
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PRIMARY_KEY(x) <b>x</b>
+!define FOREIGN_KEY(x) <i>x</i>
+
+TABLE(user, "用户表\nuser") {
+  PRIMARY_KEY(id) : bigint
+  username : varchar(50)
+  name : varchar(50)
+  phone : varchar(20)
+  password : varchar(100)
+  role : enum
+  sex : enum
+  status : enum
+}
+
+TABLE(owner, "业主表\nowner") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(user_id) : bigint
+  id_card : varchar(18)
+  family_members : json
+  FOREIGN_KEY(house_id) : bigint
+  workplace : varchar(200)
+  check_in_time : datetime
+  status : enum
+}
+
+TABLE(house, "房屋表\nhouse") {
+  PRIMARY_KEY(id) : bigint
+  address : varchar(200)
+  FOREIGN_KEY(house_type_id) : bigint
+  area : decimal(10,2)
+  status : enum
+}
+
+TABLE(house_type, "房屋类型表\nhouse_type") {
+  PRIMARY_KEY(id) : bigint
+  name : varchar(50)
+  description : varchar(200)
+  property_fee : decimal(10,2)
+}
+
+TABLE(maintenance_staff, "后勤人员表\nmaintenance_staff") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(user_id) : bigint
+  position : enum
+  description : varchar(200)
+}
+
+TABLE(parking_space, "车位表\nparking_space") {
+  PRIMARY_KEY(id) : bigint
+  code : varchar(255)
+  type : enum
+  location : varchar(100)
+}
+
+TABLE(private_parking, "私人车位使用记录表\nprivate_parking") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(parking_space_id) : bigint
+  FOREIGN_KEY(owner_id) : bigint
+  plate_info : varchar(20)
+}
+
+TABLE(sys_menu, "系统菜单表\nsys_menu") {
+  PRIMARY_KEY(id) : int
+  role : text
+  name : varchar(255)
+  path : varchar(255)
+  icon : varchar(255)
+  pid : int
+}
+
+user "1" -- "0..1" maintenance_staff : 关联
+user "1" -- "0..1" owner : 关联
+house_type "1" -- "n" house : 包含
+house "1" -- "n" owner : 居住
+owner "1" -- "n" private_parking : 拥有
+parking_space "1" -- "0..1" private_parking : 使用
+
+@enduml
+
+ER图2：服务与活动管理
+@startuml
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PRIMARY_KEY(x) <b>x</b>
+!define FOREIGN_KEY(x) <i>x</i>
+
+TABLE(repair_type, "维修项目类型表\nrepair_type") {
+  PRIMARY_KEY(id) : bigint
+  name : varchar(50)
+  description : varchar(200)
+  price : decimal(10,2)
+}
+
+TABLE(repair_record, "维修记录表\nrepair_record") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(applicant_id) : bigint
+  FOREIGN_KEY(repair_type_id) : bigint
+  FOREIGN_KEY(house_id) : bigint
+  expected_time : datetime
+  description : text
+  FOREIGN_KEY(maintainer_id) : bigint
+  status : enum
+  result_description : text
+  actual_time : datetime
+  evaluation : text
+}
+
+TABLE(complaint, "投诉记录表\ncomplaint") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(complainant_id) : bigint
+  content : text
+  status : enum
+  result : text
+  FOREIGN_KEY(handler_id) : bigint
+  handle_time : datetime
+  evaluation : text
+}
+
+TABLE(volunteer_activity, "志愿活动表\nvolunteer_activity") {
+  PRIMARY_KEY(id) : bigint
+  name : varchar(100)
+  start_time : datetime
+  end_time : datetime
+  location : varchar(200)
+  description : text
+  max_participants : int
+  current_participants : int
+  contact_person : varchar(50)
+  contact_phone : varchar(20)
+}
+
+TABLE(volunteer_registration, "志愿活动报名表\nvolunteer_registration") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(activity_id) : bigint
+  FOREIGN_KEY(volunteer_id) : bigint
+  status : enum
+  register_time : datetime
+}
+
+TABLE(pet_sitter, "宠物代喂人员表\npet_sitter") {
+  PRIMARY_KEY(id) : bigint
+  name : varchar(50)
+  phone : varchar(20)
+  id_card : varchar(18)
+  status : enum
+  description : text
+  service_price : decimal(10,2)
+}
+
+TABLE(pet_sitting_request, "宠物代喂服务请求表\npet_sitting_request") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(owner_id) : bigint
+  FOREIGN_KEY(sitter_id) : bigint
+  description : text
+  expected_time : datetime
+  status : enum
+}
+
+repair_type "1" -- "n" repair_record : 分类
+repair_record "n" -- "1" user : 申请
+repair_record "n" -- "1" maintenance_staff : 处理
+repair_record "n" -- "1" house : 维修地点
+complaint "n" -- "1" user : 投诉
+complaint "n" -- "1" user : 处理
+volunteer_activity "1" -- "n" volunteer_registration : 包含
+volunteer_registration "n" -- "1" user : 报名
+pet_sitter "1" -- "n" pet_sitting_request : 提供服务
+pet_sitting_request "n" -- "1" owner : 请求服务
+
+@enduml
+
+ER图3：费用与内容管理
+@startuml
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PRIMARY_KEY(x) <b>x</b>
+!define FOREIGN_KEY(x) <i>x</i>
+
+TABLE(property_fee, "物业费记录表\nproperty_fee") {
+  PRIMARY_KEY(id) : bigint
+  fee_date : date
+  amount : decimal(10,2)
+  status : enum
+  payment_time : datetime
+  remarks : varchar(200)
+  FOREIGN_KEY(house_id) : bigint
+  FOREIGN_KEY(owner_id) : bigint
+}
+
+TABLE(parking_fee, "停车费记录表\nparking_fee") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(parking_space_id) : bigint
+  plate_number : varchar(20)
+  owner_name : varchar(50)
+  owner_phone : varchar(20)
+  entry_time : datetime
+  exit_time : datetime
+  fee_amount : decimal(10,2)
+  status : enum
+}
+
+TABLE(announcement, "公告表\nannouncement") {
+  PRIMARY_KEY(id) : bigint
+  title : varchar(200)
+  content : longtext
+  type : enum
+  publisher : varchar(255)
+}
+
+TABLE(news, "新闻表\nnews") {
+  PRIMARY_KEY(id) : bigint
+  title : varchar(200)
+  content : longtext
+  img : varchar(1024)
+  publisher : varchar(255)
+}
+
+TABLE(carousel, "轮播图表\ncarousel") {
+  PRIMARY_KEY(id) : bigint
+  image_url : varchar(200)
+  title : varchar(100)
+  tag : varchar(50)
+  description : varchar(200)
+  sort_order : int
+}
+
+TABLE(notification, "通知表\nnotification") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(receiver_id) : bigint
+  title : varchar(200)
+  content : text
+  receiver_type : enum
+  is_read : tinyint
+  type : enum
+}
+
+TABLE(system_config, "系统参数表\nsystem_config") {
+  PRIMARY_KEY(id) : bigint
+  property_fee_auto_calc_enabled : tinyint(1)
+  property_fee_auto_calc_time : varchar(50)
+}
+
+TABLE(sys_dict, "系统字典表\nsys_dict") {
+  PRIMARY_KEY(id) : bigint
+  dict_type_code : varchar(255)
+  dict_type_name : varchar(255)
+  description : text
+  sort_order : int
+}
+
+TABLE(dict_item, "系统字典项表\ndict_item") {
+  PRIMARY_KEY(id) : bigint
+  FOREIGN_KEY(dict_type_code) : varchar(255)
+  item_key : varchar(255)
+  item_value : varchar(255)
+  description : text
+}
+
+property_fee "n" -- "1" house : 关联
+property_fee "n" -- "1" owner : 缴纳
+parking_fee "n" -- "1" parking_space : 关联
+notification "n" -- "1" user : 接收
+sys_dict "1" -- "n" dict_item : 包含
+
+@enduml 

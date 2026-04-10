@@ -1,0 +1,124 @@
+系统配置管理接口文档
+
+1. 分页查询配置
+请求路径: GET /system-config/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - key: 配置键 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "configKey": "property.fee.unit",
+                "configValue": "3.5",
+                "description": "物业费单价(元/平方米)",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取配置
+请求路径: GET /system-config/{id}
+参数:
+  - id: 配置ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 配置信息，格式同上
+    }
+}
+
+3. 根据键获取配置
+请求路径: GET /system-config/key/{key}
+参数:
+  - key: 配置键 (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 配置信息，格式同上
+    }
+}
+
+4. 添加配置
+请求路径: POST /system-config
+请求体:
+{
+    "configKey": "property.fee.unit",
+    "configValue": "3.5",
+    "description": "物业费单价(元/平方米)"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 更新配置
+请求路径: PUT /system-config/{id}
+参数:
+  - id: 配置ID (路径参数)
+请求体: 同添加配置
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 删除配置
+请求路径: DELETE /system-config/{id}
+参数:
+  - id: 配置ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 批量删除配置
+请求路径: DELETE /system-config/batch
+参数:
+  - ids: 配置ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "配置不存在"
+- "配置键不能为空"
+- "配置值不能为空"
+- "配置键已存在"
+- "系统配置不允许删除"
+
+字段说明:
+- configKey: 配置键
+- configValue: 配置值
+- description: 配置说明
+- createdAt: 创建时间
+
+注意事项：
+1. 配置键必须唯一
+2. 系统核心配置不允许删除
+3. 配置修改后需要刷新缓存
+4. 配置键命名规范：模块.功能.属性 

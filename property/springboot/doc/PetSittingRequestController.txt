@@ -1,0 +1,171 @@
+宠物代喂请求管理接口文档
+
+1. 分页查询代喂请求
+请求路径: GET /pet-sitting-request/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "ownerId": 1,
+                "owner": {
+                    "user": {
+                        "name": "张三"
+                    }
+                },
+                "sitterId": 1,
+                "sitter": {
+                    "name": "王五"
+                },
+                "petType": "猫",
+                "petName": "咪咪",
+                "startDate": "2024-01-15",
+                "endDate": "2024-01-20",
+                "requirements": "每天喂食两次，换水",
+                "status": "PENDING",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取代喂请求
+请求路径: GET /pet-sitting-request/{id}
+参数:
+  - id: 请求ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 代喂请求信息，格式同上
+    }
+}
+
+3. 提交代喂请求
+请求路径: POST /pet-sitting-request
+请求体:
+{
+    "ownerId": 1,
+    "sitterId": 1,
+    "petType": "猫",
+    "petName": "咪咪",
+    "startDate": "2024-01-15",
+    "endDate": "2024-01-20",
+    "requirements": "每天喂食两次，换水"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新代喂请求
+请求路径: PUT /pet-sitting-request/{id}
+参数:
+  - id: 请求ID (路径参数)
+请求体: 同提交代喂请求
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除代喂请求
+请求路径: DELETE /pet-sitting-request/{id}
+参数:
+  - id: 请求ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除代喂请求
+请求路径: DELETE /pet-sitting-request/batch
+参数:
+  - ids: 请求ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 接受请求
+请求路径: PUT /pet-sitting-request/accept/{id}
+参数:
+  - id: 请求ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+8. 拒绝请求
+请求路径: PUT /pet-sitting-request/reject/{id}
+参数:
+  - id: 请求ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+9. 完成服务
+请求路径: PUT /pet-sitting-request/complete/{id}
+参数:
+  - id: 请求ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "代喂请求不存在"
+- "业主不存在"
+- "代喂人员不存在"
+- "代喂人员当前不可接单"
+- "开始日期不能早于当前日期"
+- "结束日期不能早于开始日期"
+- "只能删除待处理的请求"
+- "只能接受待处理的请求"
+- "只能拒绝待处理的请求"
+- "只能完成已接受的请求"
+
+字段说明:
+- ownerId: 业主ID
+- sitterId: 代喂人员ID
+- petType: 宠物类型
+- petName: 宠物名称
+- startDate: 开始日期
+- endDate: 结束日期
+- requirements: 服务要求
+- status: 状态
+  - PENDING: 待处理
+  - CONTACTED: 已接受
+  - REJECTED: 已拒绝
+  - COMPLETED: 已完成
+- createdAt: 创建时间
+
+注意事项：
+1. 只能选择状态为可接单的代喂人员
+2. 日期必须合法且符合业务逻辑
+3. 状态变更需要遵循正确的流程
+4. 只能删除待处理的请求 

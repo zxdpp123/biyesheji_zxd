@@ -1,0 +1,114 @@
+公告管理接口文档
+
+1. 分页查询公告
+请求路径: GET /announcement/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - title: 标题 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "title": "物业费缴纳通知",
+                "content": "请各位业主及时缴纳本月物业费",
+                "publisher": 物业中心,
+                "publishTime": "2024-01-01 12:00:00",
+                "type": PAY,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取公告
+请求路径: GET /announcement/{id}
+参数:
+  - id: 公告ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 公告信息，格式同上
+    }
+}
+
+3. 发布公告
+请求路径: POST /announcement
+请求体:
+{
+    "title": "物业费缴纳通知",
+    "content": "请各位业主及时缴纳本月物业费",
+    "publisher": "物业中心",
+    "type": "PAY"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新公告
+请求路径: PUT /announcement/{id}
+参数:
+  - id: 公告ID (路径参数)
+请求体: 同发布公告
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除公告
+请求路径: DELETE /announcement/{id}
+参数:
+  - id: 公告ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除公告
+请求路径: DELETE /announcement/batch
+参数:
+  - ids: 公告ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "公告不存在"
+- "发布人不存在"
+- "标题不能为空"
+- "内容不能为空"
+
+字段说明:
+- title: 公告标题
+- content: 公告内容
+- publisher: 发布人信息
+- type: 公告类型（'REPAIR','ACTIVITY','PAY'）
+- createdAt: 创建时间
+- updatedAt: 更新时间
+
+注意事项：
+1. 标题和内容不能为空
+2. 发布时会自动记录发布时间
+3. 重要公告会在前端特殊显示 

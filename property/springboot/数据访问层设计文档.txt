@@ -1,0 +1,148 @@
+数据访问层设计文档
+
+1. 概述
+
+数据访问层基于MyBatis-Plus框架实现,主要提供以下功能:
+- 基础的CRUD操作
+- 分页查询
+- 条件构造
+- 关联查询
+- 批量操作
+
+2. 核心Mapper接口
+
+2.1 房产管理数据访问
+    HouseTypeMapper extends BaseMapper<HouseType>
+    - selectPage: 分页查询房屋类型
+    - selectById: 根据ID查询房屋类型
+    - selectByName: 根据名称查询房屋类型
+    - insert: 新增房屋类型
+    - updateById: 更新房屋类型
+    - deleteById: 删除房屋类型
+    - deleteBatchIds: 批量删除房屋类型
+    
+    HouseMapper extends BaseMapper<House>
+    - selectPage: 分页查询房屋
+    - selectById: 根据ID查询房屋
+    - selectByTypeId: 根据类型查询房屋
+    - selectByStatus: 根据状态查询房屋
+    - insert: 新增房屋
+    - updateById: 更新房屋
+    - deleteById: 删除房屋
+    - deleteBatchIds: 批量删除房屋
+    
+    OwnerMapper extends BaseMapper<Owner>
+    - selectPage: 分页查询业主
+    - selectById: 根据ID查询业主
+    - selectByUserId: 根据用户ID查询业主
+    - selectByHouseId: 根据房屋ID查询业主
+    - insert: 新增业主
+    - updateById: 更新业主
+    - deleteById: 删除业主
+    - deleteBatchIds: 批量删除业主
+    
+    ParkingSpaceMapper extends BaseMapper<ParkingSpace>
+    - selectPage: 分页查询车位
+    - selectById: 根据ID查询车位
+    - selectByCode: 根据编号查询车位
+    - selectByType: 根据类型查询车位
+    - insert: 新增车位
+    - updateById: 更新车位
+    - deleteById: 删除车位
+    - deleteBatchIds: 批量删除车位
+
+2.2 费用管理数据访问
+    PropertyFeeMapper extends BaseMapper<PropertyFee>
+    - selectPage: 分页查询物业费
+    - selectById: 根据ID查询物业费
+    - selectByOwnerAndMonth: 根据业主和月份查询物业费
+    - selectUnpaidByOwner: 查询业主未缴费记录
+    - insert: 新增物业费
+    - updateById: 更新物业费
+    - deleteById: 删除物业费
+    - deleteBatchIds: 批量删除物业费
+
+    ParkingFeeMapper extends BaseMapper<ParkingFee>
+    - selectPage: 分页查询停车费
+    - selectById: 根据ID查询停车费
+    - selectByPlateNumber: 根据车牌号查询停车费
+    - selectUnpaidByPlateNumber: 查询车辆未缴费记录
+    - insert: 新增停车费
+    - updateById: 更新停车费
+    - deleteById: 删除停车费
+    - deleteBatchIds: 批量删除停车费
+
+3. 查询条件构造
+
+3.1 通用查询条件
+    使用LambdaQueryWrapper构造查询条件:
+    - eq: 等于
+    - ne: 不等于
+    - gt: 大于
+    - ge: 大于等于
+    - lt: 小于
+    - le: 小于等于
+    - like: 模糊查询
+    - in: 包含
+    - orderBy: 排序
+
+3.2 分页查询
+    使用Page对象进行分页:
+    - current: 当前页
+    - size: 每页大小
+    - total: 总记录数
+    - records: 当前页数据
+
+4. 关联查询
+
+4.1 一对一关联
+    - 业主关联用户信息
+    - 房屋关联房屋类型
+    - 维修记录关联维修类型
+
+4.2 一对多关联
+    - 业主关联多个房屋
+    - 房屋关联多个维修记录
+    - 业主关联多个物业费记录
+
+5. 性能优化
+
+5.1 查询优化
+    - 使用索引字段查询
+    - 避免全表扫描
+    - 使用分页限制数据量
+    - 合理使用关联查询
+
+5.2 批量操作优化
+    - 使用批量插入
+    - 使用批量更新
+    - 使用批量删除
+
+6. 异常处理
+
+6.1 数据库异常
+    - 主键冲突异常
+    - 唯一索引冲突异常
+    - 外键约束异常
+
+6.2 查询异常
+    - 数据不存在异常
+    - 参数验证异常
+    - SQL语法异常
+
+7. 日志记录
+
+7.1 SQL日志
+    - 记录SQL执行语句
+    - 记录SQL执行参数
+    - 记录SQL执行时间
+    - 记录SQL执行结果
+
+7.2 异常日志
+    - 记录SQL异常信息
+    - 记录异常堆栈信息
+
+8. 总结
+
+数据访问层基于MyBatis-Plus框架实现,提供了统一的CRUD接口和条件构造器,简化了开发工作。通过合理的查询优化和异常处理,保证了数据访问的性能和稳定性。 
+基于此写一个springboot+vue的万达物业管理系统论文详细设计的数据访问层设计部分，注意是本科论文，不能写太多高级词汇，一段一段写，不要分点

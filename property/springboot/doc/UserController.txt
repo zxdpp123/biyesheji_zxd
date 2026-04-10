@@ -1,0 +1,179 @@
+用户管理接口文档
+
+1. 根据ID获取用户信息
+请求路径: GET /user/{id}
+参数: 
+  - id: 用户ID (路径参数)
+返回格式:
+{
+    "code": "0",  // 成功
+    "msg": "success",
+    "data": {
+        "id": 1,
+        "username": "admin",
+        "name": "管理员",
+        "sex": "男",
+        "email": "admin@example.com",
+        "phone": "13800138000",
+        "role": "ADMIN",
+        "createdAt": "2024-01-01 12:00:00"
+    }
+}
+
+2. 根据用户名获取用户信息
+请求路径: GET /user/username/{username}
+参数:
+  - username: 用户名 (路径参数)
+返回格式: 同上
+
+3. 用户登录
+请求路径: POST /user/login
+请求体:
+{
+    "username": "admin",
+    "password": "123456"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 用户信息，同上
+    }
+}
+
+4. 修改密码
+请求路径: PUT /user/password/{id}
+参数:
+  - id: 用户ID (路径参数)
+请求体:
+{
+    "oldPassword": "123456",
+    "newPassword": "654321"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 忘记密码
+请求路径: GET /user/forget
+参数:
+  - email: 邮箱
+  - newPassword: 新密码
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 分页查询用户
+请求路径: GET /user/page
+参数:
+  - username: 用户名 (可选)
+  - sex: 性别 (可选)
+  - name: 姓名 (可选)
+  - role: 角色 (可选)
+  - currentRole: 当前角色 (可选)
+  - currentPage: 当前页码 (默认1)
+  - size: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            // 用户列表，每个元素格式同上
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+7. 根据角色获取用户列表
+请求路径: GET /user/role/{role}
+参数:
+  - role: 角色 (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        // 用户列表，每个元素格式同上
+    ]
+}
+
+8. 批量删除用户
+请求路径: DELETE /user/deleteBatch
+参数:
+  - ids: 用户ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+9. 获取所有用户
+请求路径: GET /user
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        // 用户列表，每个元素格式同上
+    ]
+}
+
+10. 创建新用户
+请求路径: POST /user
+请求体:
+{
+    "username": "newuser",
+    "password": "123456",
+    "name": "新用户",
+    "sex": "男",
+    "email": "newuser@example.com",
+    "phone": "13800138001",
+    "role": "USER"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 新创建的用户信息，格式同上
+    }
+}
+
+11. 更新用户信息
+请求路径: PUT /user/{id}
+参数:
+  - id: 用户ID (路径参数)
+请求体: 同创建新用户
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 更新后的用户信息，格式同上
+    }
+}
+
+12. 删除用户
+请求路径: DELETE /user/delete/{id}
+参数:
+  - id: 用户ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+} 

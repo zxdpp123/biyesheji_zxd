@@ -1,0 +1,173 @@
+菜单管理接口文档
+
+1. 分页查询一级菜单
+请求路径: GET /menu/findParentMenus
+参数:
+  - currentPage: 页码
+  - size: 每页大小
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "name": "系统管理",
+                "path": null,
+                "icon": "setting",
+                "sortNum": 1,
+                "role": "ADMIN",
+                "hasChildren": true,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据父级ID查询子菜单
+请求路径: GET /menu/findChildrenMenus/{id}
+参数:
+  - id: 父级菜单ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        {
+            "id": 2,
+            "name": "用户管理",
+            "path": "/system/user",
+            "icon": "user",
+            "pid": 1,
+            "sortNum": 1,
+            "role": "ADMIN",
+            "createdAt": "2024-01-01 12:00:00"
+        }
+    ]
+}
+
+3. 查询所有菜单(树形结构)
+请求路径: GET /menu/findAll
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        {
+            "id": 1,
+            "name": "系统管理",
+            "path": null,
+            "icon": "setting",
+            "sortNum": 1,
+            "role": "ADMIN",
+            "children": [
+                {
+                    "id": 2,
+                    "name": "用户管理",
+                    "path": "/system/user",
+                    "icon": "user",
+                    "pid": 1,
+                    "sortNum": 1,
+                    "role": "ADMIN"
+                }
+            ]
+        }
+    ]
+}
+
+4. 根据用户ID获取菜单树
+请求路径: GET /menu/getMenuTree/{userId}
+参数:
+  - userId: 用户ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": [
+        // 菜单树结构，格式同上
+    ]
+}
+
+5. 添加/更新菜单
+请求路径: POST /menu/save
+请求体:
+{
+    "id": 1,          // 更新时传入
+    "name": "系统管理",
+    "path": null,
+    "icon": "setting",
+    "pid": null,      // 父级菜单ID，一级菜单为null
+    "sortNum": 1,
+    "role": "ADMIN"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 更新菜单
+请求路径: PUT /menu/{id}
+参数:
+  - id: 菜单ID (路径参数)
+请求体: 同添加菜单
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 删除菜单
+请求路径: DELETE /menu/deleteById/{id}
+参数:
+  - id: 菜单ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+8. 批量删除菜单
+请求路径: DELETE /menu/deleteBatch
+参数:
+  - ids: 菜单ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "菜单不存在"
+- "用户不存在"
+- "菜单名称不能为空"
+- "排序号不能为空"
+- "父级菜单不存在"
+
+字段说明:
+- name: 菜单名称
+- path: 路由路径
+- icon: 图标名称
+- pid: 父级菜单ID
+- sortNum: 排序号(越小越靠前)
+- role: 角色权限
+- hasChildren: 是否有子菜单
+- children: 子菜单列表
+
+注意事项：
+1. 一级菜单path为null，pid为null
+2. 子菜单必须指定pid
+3. 删除父级菜单会同时删除所有子菜单
+4. 菜单角色权限会自动同步到子菜单
+5. 排序号在同级菜单中不能重复 

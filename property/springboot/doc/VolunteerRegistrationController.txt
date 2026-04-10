@@ -1,0 +1,115 @@
+志愿活动报名管理接口文档
+
+1. 分页查询报名记录
+请求路径: GET /volunteer-registration/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "activityId": 1,
+                "activity": {
+                    "title": "社区清洁日",
+                    "startTime": "2024-01-15 09:00:00",
+                    "endTime": "2024-01-15 12:00:00"
+                },
+                "volunteerId": 1,
+                "volunteer": {
+                    "user": {
+                        "name": "张三"
+                    }
+                },
+                "status": "REGISTERED",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取报名记录
+请求路径: GET /volunteer-registration/{id}
+参数:
+  - id: 报名记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 报名记录信息，格式同上
+    }
+}
+
+3. 报名活动
+请求路径: POST /volunteer-registration
+请求体:
+{
+    "activityId": 1,
+    "volunteerId": 1
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 取消报名
+请求路径: DELETE /volunteer-registration/{id}
+参数:
+  - id: 报名记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 批量取消报名
+请求路径: DELETE /volunteer-registration/batch
+参数:
+  - ids: 报名记录ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "报名记录不存在"
+- "活动不存在"
+- "志愿者不存在"
+- "活动已开始，无法报名"
+- "活动报名人数已满"
+- "您已报名该活动"
+- "活动已开始，无法取消报名"
+
+字段说明:
+- activityId: 活动ID
+- activity: 活动信息
+- volunteerId: 志愿者ID（业主）
+- volunteer: 志愿者信息
+- status: 报名状态
+  - REGISTERED: 已报名
+  - CANCELLED: 已取消
+  - COMPLETED: 已完成
+- createdAt: 创建时间
+
+注意事项：
+1. 活动开始后不能报名或取消报名
+2. 同一个人不能重复报名同一个活动
+3. 报名人数不能超过活动最大参与人数
+4. 取消报名会自动更新活动的当前参与人数 

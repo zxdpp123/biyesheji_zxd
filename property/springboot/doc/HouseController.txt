@@ -1,0 +1,127 @@
+房屋管理接口文档
+
+1. 分页查询房屋
+请求路径: GET /house/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - address: 房屋地址 (可选，模糊查询)
+  - status: 房屋状态 (可选，VACANT-空置/OCCUPIED-已入住)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "address": "1栋1单元101",
+                "houseTypeId": 1,
+                "houseType": {
+                    "id": 1,
+                    "name": "三室两厅",
+                    "area": 120.5,
+                    "propertyFeeUnit": 3.5,
+                    "description": "标准三居室"
+                },
+                "status": "OCCUPIED",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取房屋
+请求路径: GET /house/{id}
+参数:
+  - id: 房屋ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 房屋信息，格式同上
+    }
+}
+
+3. 添加房屋
+请求路径: POST /house
+请求体:
+{
+    "address": "1栋1单元101",
+    "houseTypeId": 1,
+    "status": "VACANT"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新房屋信息
+请求路径: PUT /house/{id}
+参数:
+  - id: 房屋ID (路径参数)
+请求体: 同添加房屋
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除房屋
+请求路径: DELETE /house/{id}
+参数:
+  - id: 房屋ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除房屋
+请求路径: DELETE /house/batch
+参数:
+  - ids: 房屋ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "房屋不存在"
+- "房屋类型不存在"
+- "该房屋已有业主居住，无法删除"
+- "该房屋存在维修记录，无法删除"
+- "该房屋存在物业费记录，无法删除"
+- "选中的房屋中存在已有业主居住的房屋，无法删除"
+- "选中的房屋中存在维修记录的房屋，无法删除"
+
+字段说明:
+- address: 房屋地址
+- houseTypeId: 房屋类型ID
+- houseType: 房屋类型信息
+- status: 房屋状态
+  - VACANT: 空置
+  - OCCUPIED: 已入住
+- createdAt: 创建时间
+
+注意事项：
+1. 房屋删除前会检查：
+   - 是否有业主居住
+   - 是否有维修记录
+   - 是否有物业费记录
+2. 房屋状态变更会自动处理：
+   - 当业主入住时自动变更为OCCUPIED
+   - 当业主退房时自动变更为VACANT 

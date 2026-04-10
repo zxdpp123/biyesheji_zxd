@@ -1,0 +1,124 @@
+私人车位使用记录管理接口文档
+
+1. 分页查询使用记录
+请求路径: GET /private-parking/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "parkingSpaceId": 1,
+                "parkingSpace": {
+                    "location": "A区101",
+                    "type": "PRIVATE"
+                },
+                "ownerId": 1,
+                "owner": {
+                    "user": {
+                        "name": "张三"
+                    }
+                },
+                "entryTime": "2024-01-01 12:00:00",
+                "exitTime": null,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取使用记录
+请求路径: GET /private-parking/{id}
+参数:
+  - id: 使用记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 使用记录信息，格式同上
+    }
+}
+
+3. 添加使用记录
+请求路径: POST /private-parking
+请求体:
+{
+    "parkingSpaceId": 1,
+    "ownerId": 1,
+    "entryTime": "2024-01-01 12:00:00"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新使用记录
+请求路径: PUT /private-parking/{id}
+参数:
+  - id: 使用记录ID (路径参数)
+请求体: 同添加使用记录
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除使用记录
+请求路径: DELETE /private-parking/{id}
+参数:
+  - id: 使用记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除使用记录
+请求路径: DELETE /private-parking/batch
+参数:
+  - ids: 使用记录ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "车位使用记录不存在"
+- "车位不存在"
+- "只能使用私人车位"
+- "业主不存在"
+- "该车位已被占用"
+- "车辆尚未退出，无法删除记录"
+- "选中的记录中存在未退出的车辆，无法删除"
+
+字段说明:
+- parkingSpaceId: 车位ID
+- parkingSpace: 车位信息
+- ownerId: 业主ID
+- owner: 业主信息
+- entryTime: 入场时间
+- exitTime: 出场时间
+- createdAt: 创建时间
+
+注意事项：
+1. 只能使用类型为PRIVATE的车位
+2. 一个车位同一时间只能被一个业主使用
+3. 记录删除前需要确保车辆已退出 

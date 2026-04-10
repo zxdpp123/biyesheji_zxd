@@ -1,0 +1,191 @@
+维修记录管理接口文档
+
+1. 分页查询维修记录
+请求路径: GET /repair-record/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "applicantId": 1,
+                "applicant": {
+                    "user": {
+                        "name": "张三"
+                    }
+                },
+                "houseId": 1,
+                "house": {
+                    "address": "1栋1单元101"
+                },
+                "repairTypeId": 1,
+                "repairType": {
+                    "name": "水管维修"
+                },
+                "description": "厨房水管漏水",
+                "maintainerId": 1,
+                "maintainer": {
+                    "user": {
+                        "name": "李师傅"
+                    }
+                },
+                "status": "PENDING",
+                "expectedTime": "2024-01-02 14:00:00",
+                "actualTime": null,
+                "resultDescription": null,
+                "evaluation": null,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取维修记录
+请求路径: GET /repair-record/{id}
+参数:
+  - id: 维修记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 维修记录信息，格式同上
+    }
+}
+
+3. 添加维修记录
+请求路径: POST /repair-record
+请求体:
+{
+    "applicantId": 1,
+    "houseId": 1,
+    "repairTypeId": 1,
+    "description": "厨房水管漏水",
+    "expectedTime": "2024-01-02 14:00:00"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新维修记录
+请求路径: PUT /repair-record/{id}
+参数:
+  - id: 维修记录ID (路径参数)
+请求体: 同添加维修记录
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除维修记录
+请求路径: DELETE /repair-record/{id}
+参数:
+  - id: 维修记录ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除维修记录
+请求路径: DELETE /repair-record/batch
+参数:
+  - ids: 维修记录ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+7. 分配维修人员
+请求路径: PUT /repair-record/assign/{id}
+参数:
+  - id: 维修记录ID (路径参数)
+  - maintainerId: 维修人员ID
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+8. 完成维修
+请求路径: PUT /repair-record/complete/{id}
+参数:
+  - id: 维修记录ID (路径参数)
+请求体:
+{
+    "resultDescription": "已修复漏水问题"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+9. 评价维修
+请求路径: PUT /repair-record/evaluate/{id}
+参数:
+  - id: 维修记录ID (路径参数)
+请求体:
+{
+    "evaluation": "维修及时，效果很好"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "维修记录不存在"
+- "申请人不存在"
+- "维修人员不存在"
+- "房屋不存在"
+- "维修项目不存在"
+- "只能删除待处理的维修记录"
+- "只能分配待处理的维修记录"
+- "只能完成处理中的维修记录"
+- "只能评价已完成的维修记录"
+
+字段说明:
+- applicantId: 申请人ID（业主）
+- houseId: 房屋ID
+- repairTypeId: 维修类型ID
+- description: 维修描述
+- maintainerId: 维修人员ID
+- status: 维修状态
+  - PENDING: 待处理
+  - IN_PROGRESS: 处理中
+  - COMPLETED: 已完成
+- expectedTime: 预约时间
+- actualTime: 实际完成时间
+- resultDescription: 维修结果描述
+- evaluation: 评价内容
+- createdAt: 创建时间
+
+注意事项：
+1. 维修记录状态流转：
+   - 创建时为待处理状态
+   - 分配维修人员后变为处理中状态
+   - 维修完成后变为已完成状态
+2. 只能删除待处理的记录
+3. 完成维修时会自动记录完成时间
+4. 评价只能对已完成的记录进行 

@@ -1,0 +1,109 @@
+房屋类型管理接口文档
+
+1. 分页查询房屋类型
+请求路径: GET /house-type/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - name: 类型名称 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "name": "三室两厅",
+                "area": 120.5,
+                "propertyFeeUnit": 3.5,
+                "description": "标准三居室",
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取房屋类型
+请求路径: GET /house-type/{id}
+参数:
+  - id: 房屋类型ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 房屋类型信息，格式同上
+    }
+}
+
+3. 添加房屋类型
+请求路径: POST /house-type
+请求体:
+{
+    "name": "三室两厅",
+    "area": 120.5,
+    "propertyFeeUnit": 3.5,
+    "description": "标准三居室"
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新房屋类型
+请求路径: PUT /house-type/{id}
+参数:
+  - id: 房屋类型ID (路径参数)
+请求体: 同添加房屋类型
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除房屋类型
+请求路径: DELETE /house-type/{id}
+参数:
+  - id: 房屋类型ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除房屋类型
+请求路径: DELETE /house-type/batch
+参数:
+  - ids: 房屋类型ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "房屋类型不存在"
+- "房屋类型名称已存在"
+- "该房屋类型已被使用，无法删除"
+- "该房屋类型存在物业费记录，无法删除"
+- "选中的房屋类型中存在已被使用的类型，无法删除"
+- "选中的房屋类型中存在物业费记录的类型，无法删除"
+
+字段说明:
+- name: 房屋类型名称
+- area: 建筑面积（平方米）
+- propertyFeeUnit: 物业费单价（元/平方米）
+- description: 类型描述
+- createdAt: 创建时间 

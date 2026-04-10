@@ -1,0 +1,281 @@
+业务逻辑层设计文档
+
+1. 概述
+
+业务逻辑层作为系统的核心处理层，负责实现各个功能模块的业务逻辑，主要包括以下模块：
+
+- 用户管理
+- 房产管理
+- 费用管理
+- 维修服务
+- 通知公告
+- 投诉建议
+- 宠物服务
+- 志愿活动
+- 内容管理
+
+2. 核心服务接口
+
+2.1 房产管理服务
+    HouseTypeService
+    - list: 分页查询房屋类型
+    - getById: 根据ID查询房屋类型
+    - add: 添加房屋类型
+    - update: 更新房屋类型
+    - delete: 删除房屋类型
+    - batchDelete: 批量删除房屋类型
+
+    HouseService
+    - list: 分页查询房屋
+    - getById: 根据ID查询房屋
+    - add: 添加房屋
+    - update: 更新房屋
+    - delete: 删除房屋
+    - batchDelete: 批量删除房屋
+
+    OwnerService
+    - list: 分页查询业主
+    - getById: 根据ID查询业主
+    - getByUserId: 根据用户ID查询业主
+    - add: 添加业主
+    - update: 更新业主
+    - delete: 删除业主
+    - batchDelete: 批量删除业主
+    - checkAndDeleteCompletedRecords: 检查业主关联记录
+
+    ParkingSpaceService
+    - list: 分页查询车位
+    - getById: 根据ID查询车位
+    - add: 添加车位
+    - update: 更新车位
+    - delete: 删除车位
+    - batchDelete: 批量删除车位
+    - isOccupied: 判断车位是否被占用
+    - listByType: 根据类型查询车位
+
+2.2 维修服务
+    RepairTypeService
+    - list: 分页查询维修类型
+    - getById: 根据ID查询维修类型
+    - add: 添加维修类型
+    - update: 更新维修类型
+    - delete: 删除维修类型
+    - batchDelete: 批量删除维修类型
+    - listAll: 获取所有维修类型列表
+
+    RepairRecordService
+    - list: 分页查询维修记录
+    - getById: 根据ID查询维修记录
+    - add: 添加维修记录
+    - update: 更新维修记录
+    - delete: 删除维修记录
+    - batchDelete: 批量删除维修记录
+    - takeOrder: 维修人员接单
+    - completeRepair: 完成维修
+    - evaluate: 评价维修
+    - listPendingRepairs: 查询待处理维修记录
+    - listMaintainerRepairs: 查询维修人员的维修记录
+    - assignMaintainer: 分配维修人员
+
+2.3 通知服务
+    NotificationService
+    - list: 分页查询通知列表
+    - getNotificationById: 根据ID查询通知
+    - add: 添加通知
+    - update: 更新通知
+    - delete: 删除通知
+    - batchDelete: 批量删除通知
+    - sendToAll: 向指定类型的所有用户发送通知
+    - fillReceiverInfo: 填充通知接收人信息
+    - convertReceiverTypeToRole: 将接收人类型转换为用户角色
+
+2.4 费用服务
+    PropertyFeeService
+    - list: 分页查询物业费记录
+    - getById: 根据ID查询物业费记录
+    - add: 添加物业费记录
+    - update: 更新物业费记录
+    - delete: 删除物业费记录
+    - batchDelete: 批量删除物业费记录
+    - pay: 缴纳物业费
+    - calculatePropertyFee: 计算物业费
+    - batchCalculatePropertyFee: 批量计算物业费
+
+    ParkingFeeService
+    - list: 分页查询停车费记录
+    - getById: 根据ID查询停车费记录
+    - add: 添加停车费记录
+    - update: 更新停车费记录
+    - delete: 删除停车费记录
+    - batchDelete: 批量删除停车费记录
+    - checkout: 车辆出场结算
+    - pay: 缴纳停车费
+
+2.5 志愿服务
+    VolunteerActivityService
+    - list: 分页查询志愿活动
+    - getById: 根据ID查询志愿活动
+    - add: 添加志愿活动
+    - update: 更新志愿活动
+    - delete: 删除志愿活动
+    - batchDelete: 批量删除志愿活动
+    - register: 报名参加志愿活动
+    - cancelRegistration: 取消报名
+
+    VolunteerRegistrationService
+    - list: 分页查询报名记录
+    - getById: 根据ID查询报名记录
+    - checkIn: 志愿者签到
+    - cancel: 取消报名
+    - fillAssociatedInfo: 填充报名记录关联信息
+
+3. 业务流程设计
+
+3.1 房产管理流程
+    房屋管理流程
+    1. 添加房屋类型，设置物业费单价
+    2. 添加房屋信息，关联房屋类型
+    3. 修改房屋状态(空置/在住/出租)
+    4. 查询房屋信息(单个/分页/条件查询)
+    5. 删除房屋(检查关联业主和维修记录)
+
+    业主管理流程
+    1. 添加业主信息，关联用户和房屋
+    2. 修改业主基本信息
+    3. 查询业主信息(单个/分页/条件查询)
+    4. 删除业主(检查关联记录)
+
+    车位管理流程
+    1. 添加车位信息
+    2. 修改车位信息
+    3. 查询车位信息(单个/分页/条件查询)
+    4. 删除车位(检查关联记录)
+    5. 判断车位占用状态
+
+3.2 维修服务流程
+    维修申请流程
+    1. 业主提交维修申请
+    2. 选择维修类型
+    3. 填写维修描述和期望时间
+    4. 提交申请生成维修记录
+
+    维修派单流程
+    1. 管理员查看待处理维修记录
+    2. 分配维修人员
+    3. 更新维修状态为进行中
+
+    维修处理流程
+    1. 维修人员查看分配给自己的维修任务
+    2. 维修人员接单
+    3. 维修人员上门维修
+    4. 维修完成后填写维修结果
+    5. 更新维修状态为已完成
+
+    维修评价流程
+    1. 业主查看已完成的维修记录
+    2. 对维修结果进行评价
+    3. 提交评价意见
+
+3.3 通知发送流程
+    通知发送流程
+    1. 管理员创建通知
+    2. 填写通知标题和内容
+    3. 选择接收人类型或指定接收人
+    4. 发送通知
+    5. 接收人可查看通知列表和详情
+
+    批量通知流程
+    1. 管理员创建批量通知
+    2. 填写通知标题和内容
+    3. 选择接收人类型(业主/管理员/维修人员)
+    4. 系统自动发送给所有符合类型的用户
+    5. 接收人可查看通知列表和详情
+
+4. 数据校验规则
+
+4.1 房产相关校验
+    房屋类型校验
+    - 名称不能重复
+    - 物业费单价必须大于0
+
+    房屋校验
+    - 房屋类型必须存在
+    - 面积必须大于0
+    - 地址不能为空
+
+    业主校验
+    - 关联用户必须存在且角色为业主
+    - 关联房屋必须存在
+    - 身份证号格式正确
+    - 用户不能重复关联
+    - 房屋不能重复关联
+
+    车位校验
+    - 车位编号不能重复
+    - 车位类型必须有效
+
+4.2 维修相关校验
+    维修类型校验
+    - 类型名称不能重复
+    - 维修定价必须大于0
+
+4.3 费用相关校验
+    物业费校验
+    - 业主必须存在
+    - 房屋必须存在
+    - 物业费金额必须大于0
+    - 物业费日期不能早于入住日期
+    - 同一业主同一月份不能重复计算物业费
+
+    停车费校验
+    - 车位必须存在
+    - 车牌号不能为空
+    - 入场时间不能为空
+    - 同一车牌不能有未缴费记录
+    - 同一车位不能同时被多辆车使用
+
+5. 异常处理机制
+
+统一使用Result封装返回结果，主要异常类型包括：
+
+5.1 数据不存在异常
+    - 房屋类型不存在: Result.error("-1", "房屋类型不存在")
+    - 房屋不存在: Result.error("-1", "房屋不存在")
+    - 业主不存在: Result.error("-1", "业主不存在")
+    - 车位不存在: Result.error("-1", "车位不存在")
+
+5.2 数据重复异常
+    - 房屋类型名称重复: Result.error("-1", "房屋类型名称已存在")
+    - 车位编号重复: Result.error("-1", "车位编号已存在")
+
+5.3 业务规则异常
+    - 维修记录已被接单: Result.error("-1", "该维修记录已被接单或已完成")
+    - 维修记录未进行中: Result.error("-1", "只能完成进行中的维修记录")
+    - 维修类型已被使用: Result.error("-1", "该维修类型已被使用，无法删除")
+
+6. 日志记录规范
+
+6.1 操作日志
+    - 添加操作: LOGGER.info("Adding new xxx: {}", xxx)
+    - 更新操作: LOGGER.info("Updating xxx: {}", xxx)
+    - 删除操作: LOGGER.info("Deleting xxx: {}", id)
+    - 批量删除: LOGGER.info("Batch deleting xxx: {}", ids)
+
+6.2 查询日志
+    - 列表查询: LOGGER.info("Listing xxx, pageNum: {}, pageSize: {}, ...", pageNum, pageSize, ...)
+    - 单个查询: LOGGER.info("Getting xxx by id: {}", id)
+
+7. 性能优化策略
+
+7.1 查询优化
+    - 分页查询减少数据量
+    - 条件查询使用索引字段
+    - 关联查询使用非持久化字段
+
+7.2 事务管理
+    - 使用@Transactional注解确保数据一致性
+    - 批量操作使用事务保证原子性
+
+8. 总结
+
+业务逻辑层采用分层架构设计，通过统一的接口规范和异常处理机制，确保了系统的可维护性和可扩展性。同时通过合理的数据校验和日志记录，保证了业务处理的准确性和可追溯性。 

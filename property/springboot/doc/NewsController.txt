@@ -1,0 +1,122 @@
+新闻管理接口文档
+
+1. 分页查询新闻
+请求路径: GET /news/page
+参数:
+  - pageNum: 页码 (默认1)
+  - pageSize: 每页大小 (默认10)
+  - title: 标题 (可选，模糊查询)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        "records": [
+            {
+                "id": 1,
+                "title": "小区绿化升级工程完工",
+                "content": "经过一个月的施工，小区绿化升级工程已顺利完工...",
+                "coverImage": "http://example.com/images/news1.jpg",
+                "publisherId": 1,
+                "publisher": {
+                    "name": "管理员"
+                },
+                "publishTime": "2024-01-01 12:00:00",
+                "views": 100,
+                "createdAt": "2024-01-01 12:00:00"
+            }
+        ],
+        "total": 100,
+        "size": 10,
+        "current": 1
+    }
+}
+
+2. 根据ID获取新闻
+请求路径: GET /news/{id}
+参数:
+  - id: 新闻ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success",
+    "data": {
+        // 新闻信息，格式同上
+    }
+}
+
+3. 发布新闻
+请求路径: POST /news
+请求体:
+{
+    "title": "小区绿化升级工程完工",
+    "content": "经过一个月的施工，小区绿化升级工程已顺利完工...",
+    "coverImage": "http://example.com/images/news1.jpg",
+    "publisherId": 1
+}
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+4. 更新新闻
+请求路径: PUT /news/{id}
+参数:
+  - id: 新闻ID (路径参数)
+请求体: 同发布新闻
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+5. 删除新闻
+请求路径: DELETE /news/{id}
+参数:
+  - id: 新闻ID (路径参数)
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+6. 批量删除新闻
+请求路径: DELETE /news/batch
+参数:
+  - ids: 新闻ID列表
+返回格式:
+{
+    "code": "0",
+    "msg": "success"
+}
+
+错误返回格式:
+{
+    "code": "-1",
+    "msg": "错误信息",
+    "data": null
+}
+
+可能的错误信息:
+- "新闻不存在"
+- "发布人不存在"
+- "标题不能为空"
+- "内容不能为空"
+- "封面图片不能为空"
+
+字段说明:
+- title: 新闻标题
+- content: 新闻内容
+- coverImage: 封面图片URL
+- publisherId: 发布人ID
+- publisher: 发布人信息
+- publishTime: 发布时间
+- views: 浏览量
+- createdAt: 创建时间
+
+注意事项：
+1. 标题、内容和封面图片不能为空
+2. 发布时会自动记录发布时间
+3. 浏览量会自动累计
+4. 图片需要先上传到文件服务器获取URL 
